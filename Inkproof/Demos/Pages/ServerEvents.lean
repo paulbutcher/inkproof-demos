@@ -14,7 +14,9 @@ open Inkproof.Web.Host Inkproof.Demos Inkproof
 
 def percent (v : Int) : String := s!"{v / 100}.{if v % 100 < 10 then "0" else ""}{v % 100}"
 
-/-- The highest sample of each column, as the legend and cursor read it, in the unit each axis shows; traffic is on the right axis. -/
+/-- The highest sample of each column, as the legend and cursor read it, in the unit each axis shows; traffic is on the right axis.
+
+No theorem states ys or xs: `Rat.toFloat` and `Float.ofNat` are opaque to the kernel, so only the per-index suffix and scale could be stated, and those are the literals above restated. -/
 def extentTraces (exts : List (Array Reduce.Extent)) : Array Inkproof.Web.Trace :=
   let xs := (Array.range ServerEvents.columns).map fun c =>
     Float.ofNat (ServerEvents.start + 60 * Core.Pyramid.columnBound 0 ServerEvents.total ServerEvents.columns c)
