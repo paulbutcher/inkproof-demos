@@ -207,7 +207,7 @@ Pages not yet compared have no section. Done: Line Paths, Area Fill, Axis Contro
 - Axes: uPlot draws CPU and RAM on a `%` axis on the left and TCP out on its own `MB` axis on the right, without a grid; the site draws the same, the traffic axis over 0 to 110 MB with no grid. Fixed.
 - Series: red CPU, blue RAM, green TCP out at one device pixel; the site's are the same colours and names (`CPU`, `RAM`, `TCP Out`) at one CSS pixel. Fixed; one CSS pixel is the shared stroke width.
 - Time axis: uPlot's x is time; the site's is Unix time, one sample a minute from midnight UTC on 2020-01-01, with the time ticks of the libraries. Fixed.
-- Legend and cursor readouts (`CPU`, `RAM`, `TCP Out` with `%` and `MB` values): the site has none. Requested: [inkproof-web#172](http://localhost:3000/tentenths/inkproof-web/issues/172), a unit for each series and a second y scale; see also Shared differences.
+- Legend and cursor readouts (`CPU`, `RAM`, `TCP Out` with `%` and `MB` values): the site's legend and cursor read the highest sample of each column, each series with its unit and two decimals, TCP Out on the right scale (`Trace.toLeft`, `suffix`, `decimals`). Fixed.
 
 ## Sync Cursor (`sync-cursor.html`)
 

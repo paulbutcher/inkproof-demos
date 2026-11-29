@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.51.3
+
+- Server Events has a legend and cursor with each series in its unit and TCP Out on the right scale, on inkproof-web v0.37.0.
+
 ## v0.51.2
 
 - Sync Cursor adds buttons that switch each chart's click lock between shared and local, on inkproof-web v0.36.0.

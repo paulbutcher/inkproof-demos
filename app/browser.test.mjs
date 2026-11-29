@@ -214,6 +214,19 @@ test('server events draws its three series as envelopes', async () => {
   await page.close();
 });
 
+test('server events: the legend gives each series in its unit', async () => {
+  const { page, problems } = await open('server-events/');
+  await page.waitForFunction(() => window.draws.length >= 1);
+  const box = await page.locator('inkproof-chart').boundingBox();
+  await page.mouse.move(box.x + 600, box.y + 300);
+  await page.waitForFunction(() => /TCP Out/.test(document.querySelector('inkproof-chart').shadowRoot.querySelector('.legend')?.textContent ?? ''));
+  const text = await page.evaluate(() => document.querySelector('inkproof-chart').shadowRoot.querySelector('.legend').textContent);
+  assert.match(text, /CPU[^%]*%/);
+  assert.match(text, /TCP Out[^M]*MB/);
+  assert.deepEqual(problems.filter(p => !p.includes('willReadFrequently')), []);
+  await page.close();
+});
+
 test('axis control draws its red series and axis', async () => {
   const { page, problems } = await open('axis-control/');
   await page.waitForFunction(() => window.draws.length >= 1);
