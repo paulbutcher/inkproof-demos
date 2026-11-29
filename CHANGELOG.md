@@ -1,7 +1,9 @@
 # Changelog
 
-## v0.51.3
+## v0.52.0
 
+- Zoom Ranger shows a legend and cursor on its large chart, and the two Log Scales 2 inverted charts share a cursor.
+- A Million Points shows a legend and cursor on its Inkproof panel.
 - Server Events has a legend and cursor with each series in its unit and TCP Out on the right scale, on inkproof-web v0.37.0.
 
 ## v0.51.2

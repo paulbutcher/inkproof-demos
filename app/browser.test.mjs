@@ -205,6 +205,18 @@ test('the million-point page shows the spikes naive decimation loses', async () 
   await page.close();
 });
 
+test('million: the legend gives the highest and lowest sample at the cursor', async () => {
+  const { page, problems } = await open('million/');
+  await page.waitForFunction(() => window.draws.length >= 1);
+  const legend = () => page.evaluate(() => document.querySelector('inkproof-chart').shadowRoot.querySelector('.legend').textContent);
+  const box = await page.locator('inkproof-chart').boundingBox();
+  await page.mouse.move(box.x + 600, box.y + 550);
+  await page.waitForFunction(() => /Highest/.test(document.querySelector('inkproof-chart').shadowRoot.querySelector('.legend').textContent));
+  assert.match(await legend(), /Lowest/);
+  assert.deepEqual(problems.filter(p => !p.includes('willReadFrequently')), []);
+  await page.close();
+});
+
 test('server events draws its three series as envelopes', async () => {
   const { page, problems } = await open('server-events/');
   await page.waitForFunction(() => window.draws.length >= 1);
@@ -741,6 +753,28 @@ test('zoom fetch: zooming requests the samples of the new range and redraws', as
   assert.ok(home.xEnd - home.xStart > view.xEnd - view.xStart, `${JSON.stringify(home)} after ${JSON.stringify(view)}`);
   assert.ok(requests.slice(zoomed).some(r => r.url === 'zoom-fetch-coarse.bin'), JSON.stringify(requests.slice(zoomed)));
   assert.deepEqual(problems.filter(p => !p.includes('willReadFrequently')), []);
+  await page.close();
+});
+
+test('log scales 2: the cursor over the inverted chart shows in the chart below it', async () => {
+  const { page, problems } = await open('log-scales2/');
+  await page.waitForFunction(() => window.draws.length >= 10);
+  const ids = await page.evaluate(() => [...document.querySelectorAll('inkproof-chart')].slice(-2).map(e => e.id || (e.id = 'inv-' + e.getAttribute('src'))));
+  await page.locator('#' + ids[0]).scrollIntoViewIfNeeded();
+  await pointerAt(page, ids[0], 'pointermove', 800, 150);
+  await page.waitForFunction(id => !document.getElementById(id).shadowRoot.querySelector('.legend button')?.textContent.includes('(last)'), ids[1]);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('zoom ranger: the large chart has a legend naming its series, and the overview has none', async () => {
+  const { page, problems } = await open('zoom-ranger/');
+  await page.waitForFunction(() => window.draws.length >= 2);
+  const legend = id => page.evaluate(id => [...document.getElementById(id).shadowRoot.querySelectorAll('.legend button')].map(b => b.textContent), id);
+  const rows = await legend('ranger-main');
+  assert.ok(rows.length === 1 && rows[0].includes('Busy'), rows.join('|'));
+  assert.equal((await legend('ranger-overview')).length, 0);
+  assert.deepEqual(problems, []);
   await page.close();
 });
 

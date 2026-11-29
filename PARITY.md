@@ -153,7 +153,7 @@ Pages not yet compared have no section. Done: Line Paths, Area Fill, Axis Contro
 
 - Data and colours: the same five charts with the same strokes and fills, the same switch points and the same fill stops. Matches.
 - Series names: `Trends`, `Over/Under`, `Tank 1 (red = high pressure)`, `Tank 2 (red = low pressure)` and `Tank 1`; the site read `Value`. Fixed; a browser test checks them.
-- Banded: uPlot's third chart has a symmetric logarithmic y axis from -100 to 100 and three colours by band; the site's is linear from -30 to 30. Open.
+- Banded: uPlot's third chart has a symmetric logarithmic y axis from -100 to 100 and three colours by band; the site's is linear from -30 to 30. Requested: a symmetric log y axis whose cursor and zoom follow it ([inkproof-web#176](http://localhost:3000/tentenths/inkproof-web/issues/176)).
 - Markers: a hollow circle at every point, outlined in the series' gradient as uPlot's are. Fixed; a test checks each outline takes the stroke's shading.
 - X ticks of the fills: uPlot labels `0`, `0.5`, `1`; the site's labels drop their trailing zeros too. Fixed.
 
@@ -183,7 +183,7 @@ Pages not yet compared have no section. Done: Line Paths, Area Fill, Axis Contro
 ## Log Scales 2 (`log-scales2.html`)
 
 - Data: the same 127 values, in the linear, log10 and log2 charts, and the same signed, skip ticks and tiny cases. Matches.
-- Inverted log scale: uPlot's two stacked charts, the second on a reversed log axis labelled with negated values, over a time axis; the site has both, over four fixed hourly values. Its first chart has no x axis, as uPlot's. The shared cursor and the single combined legend are not recreated. Open: see Shared differences.
+- Inverted log scale: uPlot's two stacked charts, the second on a reversed log axis labelled with negated values, over a time axis; the site has both, over four fixed hourly values. Its first chart has no x axis, as uPlot's. The two charts share a cursor, as uPlot's do (`lock="shared"`; a browser test checks that the cursor over one moves the legend of the other). Each keeps its own legend rather than uPlot's one combined legend. Explained: the second chart's values are the negated ones its axis labels, so its own legend reads what its axis does.
 - Ticks: uPlot's log axes label every power plus minor gridlines at 2 to 9 times each; the site labels powers only, as `10^8` and `2^24`; the minor gridlines are drawn, fainter than the major ones.
 - Ranges: skip ticks log10 spans 1e-14 to 1e+14 and log2 2^-10 to 2^20, as uPlot's; the tiny chart spans 1e-16 to 1e-12, the decades around the data as uPlot's automatic range. Fixed.
 - Proper range: uPlot's third small chart carries an all-missing second series; the page says it has none. Explained.
@@ -199,7 +199,7 @@ Pages not yet compared have no section. Done: Line Paths, Area Fill, Axis Contro
 ## A Million Points (`million.html`)
 
 - No uPlot demo of this name: the nearest is `bench/uPlot-10M.html` (two million points in one chart, forty thousand by fifty series in another, random data, no spikes). The page recreates what uPlot's decimation claims, not its data: a million samples with twelve one sample spikes, drawn naively and as lowest and highest of each pixel column. Explained.
-- Legend, cursor and focus (`prox: 30`) of the benchmark: none on the page. Open.
+- Legend and cursor of the benchmark: the Inkproof panel has the legend (highest and lowest of the column) and the cursor, over the decimated columns; the naive panel has none, as a scene's access covers one plot. Focus (`prox: 30`) has none. Explained: ([inkproof-web#175](http://localhost:3000/tentenths/inkproof-web/issues/175), closed: the capability exists).
 
 ## Server Events (`server-events.html`)
 
@@ -248,7 +248,7 @@ Pages not yet compared have no section. Done: Line Paths, Area Fill, Axis Contro
 - Selection: the overview opens with a band over 1 to 4.5 and the zoomed chart shows that range; the site's opens with 600 to 1200. Dragging in the overview sets the other's range and the overview keeps its own, as uPlot's does. Matches.
 - Overview cursor: uPlot hides its points and its y drag; the site's overview drags in x only. Matches.
 - Grips (`zoom-ranger-grips.html`): the overview's band has a grip at each edge and drags inside it, as uPlot's. Matches. The y selection of `zoom-ranger-xy.html` is the page `zoom-ranger-xy`, whose overview selects a rectangle with `select-xy`. Matches.
-- Legend and cursor sync (`key: "moo"`): the zoomed chart's legend is `x` and `sin(x)` in uPlot; the site has none for the overview and the unnamed `Value` for the other. Open: see Shared differences.
+- Legend and cursor sync (`key: "moo"`): the zoomed chart's legend is `x` and `sin(x)` in uPlot; the site's large chart has a legend and a cursor shared with the overview (`Busy`, the series it draws; a browser test checks the name), and the overview has none. Explained: the overview is a selector, and its legend would repeat the large chart's.
 
 ## Zoom with Reset (`zoom-reset-range`)
 

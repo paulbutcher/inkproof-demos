@@ -57,17 +57,19 @@ def Chart.dimmed (c : Chart) (alphas : Array Float) : Chart :=
 
 theorem Chart.dimmed_lines (c : Chart) (alphas : Array Float) : (c.dimmed alphas).lines = c.lines.zipIdx.map fun (l, i) => l.dim ((Inkproof.Float.Float.toRat (alphas.getD i 1)).getD 1) := rfl
 
-/-- The names of the series of the chart `page`: those uPlot's wheel and touch zoom pages give theirs, and those of the sync cursor page's mis-matched pair; the other charts leave theirs unnamed. -/
+/-- The names of the series of the chart `page`: those uPlot's wheel and touch zoom pages give theirs, those of the sync cursor page's mis-matched pair and the zoom ranger's large chart; the other charts leave theirs unnamed. -/
 def legendNames (page : String) : List String :=
   if page == "zoom-wheel" || page == "zoom-touch" then ["One", "Two"]
   else if page == "match-0" then ["Red", "Blue"]
   else if page == "match-1" then ["Green", "Red"]
+  else if page == "ranger-main" then ["Busy"]
   else []
 
 theorem legendNames_eq (page : String) :
     legendNames page = if page == "zoom-wheel" || page == "zoom-touch" then ["One", "Two"]
       else if page == "match-0" then ["Red", "Blue"]
       else if page == "match-1" then ["Green", "Red"]
+      else if page == "ranger-main" then ["Busy"]
       else [] := rfl
 
 /-- The two series of uPlot's wheel and touch zoom pages. -/
