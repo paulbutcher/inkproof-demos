@@ -3,6 +3,7 @@
 ## v0.51.3
 
 - Zoom Ranger shows a legend and cursor on its large chart, and the two Log Scales 2 inverted charts share a cursor.
+- A Million Points shows a legend and cursor on its Inkproof panel.
 
 ## v0.51.2
 

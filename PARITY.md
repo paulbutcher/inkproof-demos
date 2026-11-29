@@ -199,7 +199,7 @@ Pages not yet compared have no section. Done: Line Paths, Area Fill, Axis Contro
 ## A Million Points (`million.html`)
 
 - No uPlot demo of this name: the nearest is `bench/uPlot-10M.html` (two million points in one chart, forty thousand by fifty series in another, random data, no spikes). The page recreates what uPlot's decimation claims, not its data: a million samples with twelve one sample spikes, drawn naively and as lowest and highest of each pixel column. Explained.
-- Legend, cursor and focus (`prox: 30`) of the benchmark: none on the page. Requested: the page draws its own pixels, which the legend and cursor cannot read ([inkproof-web#175](http://localhost:3000/tentenths/inkproof-web/issues/175)).
+- Legend and cursor of the benchmark: the Inkproof panel has the legend (highest and lowest of the column) and the cursor, over the decimated columns; the naive panel has none, as a scene's access covers one plot. Focus (`prox: 30`) has none. Explained: ([inkproof-web#175](http://localhost:3000/tentenths/inkproof-web/issues/175), closed: the capability exists).
 
 ## Server Events (`server-events.html`)
 

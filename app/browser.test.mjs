@@ -205,6 +205,18 @@ test('the million-point page shows the spikes naive decimation loses', async () 
   await page.close();
 });
 
+test('million: the legend gives the highest and lowest sample at the cursor', async () => {
+  const { page, problems } = await open('million/');
+  await page.waitForFunction(() => window.draws.length >= 1);
+  const legend = () => page.evaluate(() => document.querySelector('inkproof-chart').shadowRoot.querySelector('.legend').textContent);
+  const box = await page.locator('inkproof-chart').boundingBox();
+  await page.mouse.move(box.x + 600, box.y + 550);
+  await page.waitForFunction(() => /Highest/.test(document.querySelector('inkproof-chart').shadowRoot.querySelector('.legend').textContent));
+  assert.match(await legend(), /Lowest/);
+  assert.deepEqual(problems.filter(p => !p.includes('willReadFrequently')), []);
+  await page.close();
+});
+
 test('server events draws its three series as envelopes', async () => {
   const { page, problems } = await open('server-events/');
   await page.waitForFunction(() => window.draws.length >= 1);
