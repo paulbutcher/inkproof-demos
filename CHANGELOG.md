@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.51.3
+
+- Zoom Ranger shows a legend and cursor on its large chart, and the two Log Scales 2 inverted charts share a cursor.
+
 ## v0.51.2
 
 - Sync Cursor adds buttons that switch each chart's click lock between shared and local, on inkproof-web v0.36.0.
