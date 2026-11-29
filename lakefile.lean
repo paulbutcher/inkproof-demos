@@ -12,7 +12,7 @@ package «inkproof-demos» where
     ⟨`warningAsError, true⟩
   ]
 
-require «inkproof-web» from git "https://github.com/paulbutcher/inkproof-web" @ "v0.34.0"
+require «inkproof-web» from git "https://github.com/paulbutcher/inkproof-web" @ "v0.35.0"
 require «inkproof-export» from git "https://github.com/paulbutcher/inkproof-export" @ "v0.5.0"
 require «inkproof-viewport» from git "https://github.com/paulbutcher/inkproof-viewport" @ "v0.10.0"
 require «inkproof-scene» from git "https://github.com/paulbutcher/inkproof-scene" @ "v0.34.0"
@@ -72,6 +72,7 @@ lean_lib InkproofDemosBrowser where
     `Inkproof.Demos.Pages.TooltipLegend,
     `Inkproof.Demos.Pages.ZoomFetch,
     `Inkproof.Demos.Pages.ZoomRanger,
+    `Inkproof.Demos.Pages.ZoomRangerXY,
     `Inkproof.Demos.Pages.ZoomResetRange,
     `Inkproof.Demos.Pages.ZoomTouch,
     `Inkproof.Demos.Pages.ZoomVariations,

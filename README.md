@@ -29,6 +29,7 @@ The [uPlot demos](https://leeoniya.github.io/uPlot/demos/index.html), recreated 
 - Draw a cursor at the data position under the pointer and show that position as a reading, from `cursor-bind.html`: `Linked.cursorBindChart`, at `cursor-bind/`; `?seed=<n>` fixes the random data.
 - Zoom a chart to a dragged range and fetch the samples of that range from a data file by byte range, from `zoom-fetch.html`: `Linked.windowOf`, `Linked.points`, `Linked.fetched`, at `zoom-fetch/`.
 - Select a range by dragging a small overview chart, and show it on a large chart that follows, from `zoom-ranger.html`: `Linked.rangerCharts`, at `zoom-ranger/`.
+- Select a rectangle on a small overview chart and show its x and y ranges on a large chart that follows, from `zoom-ranger-xy.html`: `Linked.rangerCharts` with `select-xy`, at `zoom-ranger-xy/`.
 - Show open, high, low and close as candles with wicks and a volume bar on a second scale, from `candlestick-ohlc.html`: `Candles.candles`, `Candles.shapes`, at `candlestick/`.
 - Draw a chart in the dark theme: `Frame.theme`, `Lines.Chart.theme`, `Axes.styled` and `Browser.Pixels.theme` give its axes, gridlines and background the theme's colours; Line Paths and Path Gap Clip set `theme="dark"`.
 - Highlight the box, candle, bar, state or note under the pointer and describe it in a tooltip: `Hover.boxItems`, `Hover.candleItems`, `Hover.barItems`, `Hover.spanItems`, `Hover.markItems`, with `highlight="on"` on Box and Whisker, Candlestick, Grouped Bars, Multi Bars, Timeline and Annotations.

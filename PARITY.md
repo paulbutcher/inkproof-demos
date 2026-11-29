@@ -247,7 +247,7 @@ Pages not yet compared have no section. Done: Line Paths, Area Fill, Axis Contro
 - Layout: uPlot's 100 pixel overview is above the 400 pixel zoomed chart, both 800 wide; the site's are 120 and 300 high, in the same order. Explained.
 - Selection: the overview opens with a band over 1 to 4.5 and the zoomed chart shows that range; the site's opens with 600 to 1200. Dragging in the overview sets the other's range and the overview keeps its own, as uPlot's does. Matches.
 - Overview cursor: uPlot hides its points and its y drag; the site's overview drags in x only. Matches.
-- Grips (`zoom-ranger-grips.html`): the overview's band has a grip at each edge and drags inside it, as uPlot's. Matches. The y selection of `zoom-ranger-xy.html` is available as `select-xy` but has no page. Open.
+- Grips (`zoom-ranger-grips.html`): the overview's band has a grip at each edge and drags inside it, as uPlot's. Matches. The y selection of `zoom-ranger-xy.html` is the page `zoom-ranger-xy`, whose overview selects a rectangle with `select-xy`. Matches.
 - Legend and cursor sync (`key: "moo"`): the zoomed chart's legend is `x` and `sin(x)` in uPlot; the site has none for the overview and the unnamed `Value` for the other. Open: see Shared differences.
 
 ## Zoom with Reset (`zoom-reset-range`)

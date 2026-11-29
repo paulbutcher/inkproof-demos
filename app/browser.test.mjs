@@ -274,7 +274,7 @@ test('the pages with a dark theme draw the plot in its background and the axes i
 // Every page whose charts draw axes, so that each carries the theme to its plot and axes alike.
 const themed = ['annotations/', 'arcsinh-scales/', 'area-fill/', 'axis-control/', 'box-whisker/', 'candlestick/', 'months/', 'timezones-dst/', 'cursor-bind/', 'custom-scales/',
   'gradients/', 'grouped-bars/', 'heatmap-cells/', 'high-low-bands/', 'latency-heatmap/', 'log-scales/', 'log-scales2/', 'million/', 'missing-data/', 'multi-bars/', 'points/',
-  'scatter/', 'server-events/', 'stacked/', 'sync-cursor/', 'timeline-discrete/', 'tooltip-legend/', 'zoom-fetch/', 'zoom-ranger/', 'zoom-reset-range/', 'zoom-touch/', 'zoom-variations/', 'zoom-wheel/'];
+  'scatter/', 'server-events/', 'stacked/', 'sync-cursor/', 'timeline-discrete/', 'tooltip-legend/', 'zoom-fetch/', 'zoom-ranger/', 'zoom-ranger-xy/', 'zoom-reset-range/', 'zoom-touch/', 'zoom-variations/', 'zoom-wheel/'];
 
 for (const path of themed) {
   test(`${path.slice(0, -1)}: the dark theme fills each plot and draws its axes' labels light`, async () => {
@@ -748,6 +748,33 @@ test('zoom ranger: dragging the overview sets the main chart range, and the over
   await page.waitForTimeout(300);
   const resized = await page.evaluate(() => window.picked.at(-1));
   assert.ok(resized.xEnd > moved.xEnd && Math.abs(resized.xStart - moved.xStart) < 1e-6, `${JSON.stringify(moved)} resized to ${JSON.stringify(resized)}`);
+  assert.deepEqual(problems.filter(p => !p.includes('willReadFrequently')), []);
+  await page.close();
+});
+
+test('zoom ranger xy: dragging a rectangle in the overview sets both ranges of the main chart', async () => {
+  const { page, problems } = await open('zoom-ranger-xy/');
+  await page.waitForFunction(() => window.draws.length >= 2);
+  await page.evaluate(() => {
+    window.seen = {};
+    addEventListener('inkproof-view', e => (window.seen[e.target.id] ??= []).push(e.detail));
+    addEventListener('inkproof-select', e => (window.picked ??= []).push(e.detail));
+  });
+  const box = await page.locator('#ranger-overview').boundingBox();
+  const run = async (y0, y1) => { await page.evaluate(() => { window.picked = []; });
+  await page.mouse.move(box.x + 300, box.y + y0); await page.mouse.down(); await page.mouse.move(box.x + 500, box.y + y1, { steps: 10 }); await page.mouse.up();
+  await page.waitForTimeout(300); console.log('RUN', y0, y1, JSON.stringify(await page.evaluate(() => window.picked.slice(-1)))); };
+  await run(60, 30);
+  
+  await page.waitForTimeout(1000); console.log(JSON.stringify([await page.evaluate(() => [window.seen, window.picked, document.getElementById('ranger-overview').getAttribute('interaction'), window.draws.length]), problems, box]));
+  await page.waitForFunction(() => window.seen['ranger-main']?.length);
+  const r = await page.evaluate(() => ({ main: window.seen['ranger-main'].at(-1), band: window.picked.at(-1), overview: window.seen['ranger-overview'] }));
+  assert.equal(r.main.xStart, r.band.xStart);
+  assert.equal(r.main.xEnd, r.band.xEnd);
+  assert.equal(r.main.yStart, r.band.yStart);
+  assert.equal(r.main.yEnd, r.band.yEnd);
+  assert.ok(r.band.yEnd > r.band.yStart, JSON.stringify(r.band));
+  assert.equal(r.overview, undefined, 'the overview keeps its range');
   assert.deepEqual(problems.filter(p => !p.includes('willReadFrequently')), []);
   await page.close();
 });

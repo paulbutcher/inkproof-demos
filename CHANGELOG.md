@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.51.1
+
+- Zoom ranger x and y adds the page whose overview selects a rectangle, and the site uses inkproof-web v0.35.0.
+
 ## v0.51.0
 
 - Sync Cursor adds the pair of charts with mis-matched series order, sharing the focused series by name with inkproof-web v0.34.0, and gives its charts a click lock.

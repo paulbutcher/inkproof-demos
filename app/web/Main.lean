@@ -35,6 +35,7 @@ import Inkproof.Demos.Pages.TimelineDiscrete
 import Inkproof.Demos.Pages.TooltipLegend
 import Inkproof.Demos.Pages.ZoomFetch
 import Inkproof.Demos.Pages.ZoomRanger
+import Inkproof.Demos.Pages.ZoomRangerXY
 import Inkproof.Demos.Pages.ZoomResetRange
 import Inkproof.Demos.Pages.ZoomTouch
 import Inkproof.Demos.Pages.ZoomVariations
@@ -75,6 +76,7 @@ def main : IO Unit := do
   | "tooltip-legend" => Page.TooltipLegend.run
   | "zoom-fetch" => Page.ZoomFetch.run
   | "zoom-ranger" => Page.ZoomRanger.run
+  | "zoom-ranger-xy" => Page.ZoomRangerXY.run
   | "zoom-reset-range" => Page.ZoomResetRange.run
   | "zoom-touch" => Page.ZoomTouch.run
   | "zoom-variations" => Page.ZoomVariations.run
