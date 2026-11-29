@@ -1296,7 +1296,7 @@ field Inkproof.Demos.Zoom.Mark.stop : Inkproof.Demos.Zoom.Mark → Rat
 field Inkproof.Demos.Zoom.Mark.stroke : Inkproof.Demos.Zoom.Mark → Inkproof.Scene.Color
 def Inkproof.Demos.Zoom.basic : Inkproof.Demos.Zoom.Chart
 def Inkproof.Demos.Zoom.legendNames : String → List String
-theorem Inkproof.Demos.Zoom.legendNames_eq : ∀ (page : String), Inkproof.Demos.Zoom.legendNames page = if (page == "zoom-wheel" || page == "zoom-touch") = Bool.true then ["One", "Two"] else if (page == "match-0") = Bool.true then ["Red", "Blue"] else if (page == "match-1") = Bool.true then ["Green", "Red"] else []
+theorem Inkproof.Demos.Zoom.legendNames_eq : ∀ (page : String), Inkproof.Demos.Zoom.legendNames page = if (page == "zoom-wheel" || page == "zoom-touch") = Bool.true then ["One", "Two"] else if (page == "match-0") = Bool.true then ["Red", "Blue"] else if (page == "match-1") = Bool.true then ["Green", "Red"] else if (page == "ranger-main") = Bool.true then ["Busy"] else []
 def Inkproof.Demos.Zoom.variation : Inkproof.Demos.Zoom.Chart
 def Inkproof.Demos.axes : Inkproof.Demos.Frame → (String → Float × Float) → List Inkproof.Scene.AxisDrawing
 def Inkproof.Demos.axesWith : String → Inkproof.Demos.Frame → (String → Float × Float) → List Inkproof.Scene.AxisDrawing
