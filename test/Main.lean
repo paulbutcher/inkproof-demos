@@ -305,6 +305,7 @@ private def zoomTest : Except String Unit := do
 private def linkedTest : Except String Unit := do
   check (Linked.syncCharts.length == 3) "sync cursor has three charts"
   check (Linked.syncCharts.all fun (_, c) => c.lines.all fun l => l.xs.size == 1000 && l.ys.size == 1000 && l.xs.back? == some 999) "the synced charts share one x range"
+  check (Linked.matchCharts.map (fun (n, c) => (Zoom.legendNames n).length == c.lines.length) |>.all id) "every line of the mis-matched pair has a name"
   let whole := Linked.file 1
   check (whole.size == Linked.samples) "the served file holds one byte per sample"
   for (lo, hi) in [(0, 5000), (123, 480), (4990, 6000)] do

@@ -6,6 +6,6 @@ import Inkproof.Demos.ZoomPage
 
 namespace Page.SyncCursor
 
-def run : IO Unit := Inkproof.Demos.ZoomPage.mount Inkproof.Demos.Linked.syncCharts
+def run : IO Unit := Inkproof.Demos.ZoomPage.mount (Inkproof.Demos.Linked.syncCharts ++ Inkproof.Demos.Linked.matchCharts)
 
 end Page.SyncCursor

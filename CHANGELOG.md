@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.51.0
+
+- Sync Cursor adds the pair of charts with mis-matched series order, sharing the focused series by name with inkproof-web v0.34.0, and gives its charts a click lock.
+
 ## v0.50.0
 
 - Dimmed series use inkproof-scene's Color.scaleAlpha in place of a local helper.

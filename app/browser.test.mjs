@@ -641,6 +641,28 @@ test('sync cursor: the pointer on one chart draws the cursor on the others, and 
   await page.close();
 });
 
+test('sync cursor: pointing at a series focuses the series of the same name on the chart that lists them in another order', async () => {
+  const { page, problems } = await open('sync-cursor/');
+  await page.waitForFunction(() => window.draws.length >= 5);
+  await page.locator('#match-0').scrollIntoViewIfNeeded();
+  await page.evaluate(() => addEventListener('inkproof-focus', e => (window.focusSeen ??= []).push([e.target.id, e.detail.series])));
+  // Sweep the pointer over the first chart until it has focused its red series, whose counterpart is the second series of the other chart.
+  const focusedOn = (id, series) => page.evaluate(([id, series]) => (window.focusSeen ?? []).some(e => e[0] === id && e[1] === series), [id, series]);
+  for (const x of [150, 250, 400, 550, 650]) {
+    for (let y = 10; y < 230 && !(await focusedOn('match-1', 1)); y += 2) {
+      await pointerAt(page, 'match-0', 'pointermove', x, y);
+      await page.waitForTimeout(15);
+    }
+  }
+  const seen = await page.evaluate(() => window.focusSeen);
+  assert.ok(await focusedOn('match-0', 0), `the first chart focuses its red series: ${JSON.stringify(seen)}`);
+  assert.ok(await focusedOn('match-1', 1), `the second chart focuses its red series, the second: ${JSON.stringify(seen)}`);
+  assert.ok(!(await focusedOn('match-1', 0)), 'the green series, which the first chart has no series for, is never focused');
+  assert.ok(!seen.some(([id]) => id.startsWith('sync-')), 'charts that do not share by name are unaffected');
+  assert.deepEqual(problems.filter(p => !p.includes('willReadFrequently')), []);
+  await page.close();
+});
+
 test('cursor bind: the reading is the data position under the pointer', async () => {
   const { page, problems } = await open('cursor-bind/');
   await page.waitForFunction(() => window.draws.length >= 1);
@@ -962,7 +984,7 @@ for (const [path, counts] of Object.entries({ 'candlestick/': [5], 'box-whisker/
 const legends = {
   'annotations/': [2], 'arcsinh-scales/': [1], 'months/': [1], 'timezones-dst/': Array(12).fill(1), 'cursor-bind/': [3], 'custom-scales/': [3, 3, 3], 'gradients/': [1, 1, 1, 2, 1], 'high-low-bands/': [3, 2, 2, 4],
   'line-paths/': [1, 1, 1, 1], 'log-scales/': [12, 12], 'log-scales2/': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 'missing-data/': [3, 1],
-  'path-gap-clip/': [2, 3, 3, 3, 3], 'points/': [4, 1, 1, 1], 'stacked/': [5, 4], 'sync-cursor/': [3, 3, 3],
+  'path-gap-clip/': [2, 3, 3, 3, 3], 'points/': [4, 1, 1, 1], 'stacked/': [5, 4], 'sync-cursor/': [3, 3, 3, 2, 2],
   'zoom-fetch/': [1], 'zoom-touch/': [2], 'zoom-variations/': Array(10).fill(1), 'zoom-wheel/': [2],
 };
 

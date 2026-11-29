@@ -673,6 +673,8 @@ theorem Inkproof.Demos.Linked.fetched_lines : ∀ (pts : Array (Rat × Rat)), (I
 def Inkproof.Demos.Linked.file : Nat → ByteArray
 theorem Inkproof.Demos.Linked.file_get : ∀ (stride i : Nat) (h : i < (Inkproof.Demos.Linked.file stride).size), (Inkproof.Demos.Linked.file stride).data[i] = UInt8.ofNat (Inkproof.Demos.Linked.sample (i * stride))
 theorem Inkproof.Demos.Linked.file_size : ∀ (stride : Nat), (Inkproof.Demos.Linked.file stride).size = Inkproof.Demos.Linked.samples / stride
+def Inkproof.Demos.Linked.matchCharts : List (String × Inkproof.Demos.Zoom.Chart)
+theorem Inkproof.Demos.Linked.matchCharts_eq : Inkproof.Demos.Linked.matchCharts = have xs := Array.map (fun i => ↑i) (Array.range 1000); have line := fun k colour => { xs := xs, ys := Array.map (fun j => ↑(Inkproof.Demos.ServerEvents.busy (1000 * k + j)) / 100) (Array.range 1000), color := colour, fill := Option.none }; have red := line 0 { r := 255, g := 0, b := 0, a := 255 }; [("match-0", { width := 940, height := 400, lines := [red, line 1 { r := 0, g := 0, b := 255, a := 255 }], bounds := Option.none, marks := [] }), ("match-1", { width := 940, height := 400, lines := [line 2 { r := 0, g := 128, b := 0, a := 255 }, red], bounds := Option.none, marks := [] })]
 def Inkproof.Demos.Linked.points : Nat → Nat → ByteArray → Array (Rat × Rat)
 theorem Inkproof.Demos.Linked.points_get : ∀ (stride first : Nat) (body : ByteArray) (i : Nat) (h : i < (Inkproof.Demos.Linked.points stride first body).size), (Inkproof.Demos.Linked.points stride first body)[i] = (↑((first + i) * stride), ↑body.data[i].toNat)
 theorem Inkproof.Demos.Linked.points_size : ∀ (stride first : Nat) (body : ByteArray), (Inkproof.Demos.Linked.points stride first body).size = body.size
@@ -1294,7 +1296,7 @@ field Inkproof.Demos.Zoom.Mark.stop : Inkproof.Demos.Zoom.Mark → Rat
 field Inkproof.Demos.Zoom.Mark.stroke : Inkproof.Demos.Zoom.Mark → Inkproof.Scene.Color
 def Inkproof.Demos.Zoom.basic : Inkproof.Demos.Zoom.Chart
 def Inkproof.Demos.Zoom.legendNames : String → List String
-theorem Inkproof.Demos.Zoom.legendNames_eq : ∀ (page : String), Inkproof.Demos.Zoom.legendNames page = if (page == "zoom-wheel" || page == "zoom-touch") = Bool.true then ["One", "Two"] else []
+theorem Inkproof.Demos.Zoom.legendNames_eq : ∀ (page : String), Inkproof.Demos.Zoom.legendNames page = if (page == "zoom-wheel" || page == "zoom-touch") = Bool.true then ["One", "Two"] else if (page == "match-0") = Bool.true then ["Red", "Blue"] else if (page == "match-1") = Bool.true then ["Green", "Red"] else []
 def Inkproof.Demos.Zoom.variation : Inkproof.Demos.Zoom.Chart
 def Inkproof.Demos.axes : Inkproof.Demos.Frame → (String → Float × Float) → List Inkproof.Scene.AxisDrawing
 def Inkproof.Demos.axesWith : String → Inkproof.Demos.Frame → (String → Float × Float) → List Inkproof.Scene.AxisDrawing

@@ -36,7 +36,7 @@ def sceneOf (full : Zoom.Chart) (name : String) (cache : Browser.Retention) (px 
       xs := l.xs.map Rat.toFloat, ys := l.ys.map Rat.toFloat, hidden := off.getD i false : Trace }).toArray
   pure { commands := bytes, labels := Browser.tickLabels (axesWith c.unit f measure) ++
            (c.markTexts f measure).toArray.map fun (text, x, y) => { text, x := Rat.toFloat x, y := Rat.toFloat y, baseline := .top },
-         access := { name, series := (c.lines.map fun _ => "line").toArray, points, view := some c.config, plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), traces, items := Hover.markItems c f measure } }
+         access := { name, series := traces.map (·.name), points, view := some c.config, plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), traces, items := Hover.markItems c f measure } }
 
 /-- Draw each named chart, and draw it again under the range the pointer or keys move it to. -/
 def mount (charts : List (String × Zoom.Chart)) : IO Unit := do
