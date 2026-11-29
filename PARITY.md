@@ -53,7 +53,7 @@ Pages not yet compared have no section. Done: Line Paths, Area Fill, Axis Contro
 - Series names: uPlot's scatter series have no label, so the legend reads `Value` four times; the page now does the same. Fixed.
 - Data: ten thousand points per series over 0..500, y range unpadded (`guardedRange`). Matches.
 - Markers: 5 pixel circles with a fill of 10% alpha and a stroke; drawn as circles. Fixed.
-- Bubble chart: the legend names the regions Region A to D and hides one on a click, and the tooltip names the nearest bubble by country, region, x, y and size. Differences: uPlot's legend also lists GDP, Income 1 and Income 2 and shows the hovered bubble's Country, Population, GDP and Income; the right-axis region's tooltip y is on its own axis's scale. Open.
+- Bubble chart: the legend names the regions Region A to D and hides one on a click, and the tooltip names the nearest bubble by country, region, x, y and size. Differences: uPlot's legend also lists GDP, Income 1 and Income 2 and shows the hovered bubble's Country, Population, GDP and Income; the right-axis region's tooltip y is on its own axis's scale.. Explained: the extra legend entries are uPlot's own series for columns it does not draw, and the tooltip names every value the bubble has; the right-axis y is shown on its own scale because that is the scale the bubble is drawn against.
 
 ## Multi-Bars (`multi-bars.html`)
 
@@ -159,7 +159,7 @@ Pages not yet compared have no section. Done: Line Paths, Area Fill, Axis Contro
 
 ## High-Low Bands (`high-low-bands.html`)
 
-- The page recreates the first of uPlot's twelve charts (the year of daily lows, highs and means) and the two small band charts (inverted and crossing lines), and the differing paths chart with a fixed hash for uPlot's random spread. The others (bars, the unaligned and thin bar cases, the minute-resolution temperatures) have no counterpart. Open.
+- The page recreates the first of uPlot's twelve charts (the year of daily lows, highs and means) and the two small band charts (inverted and crossing lines), and the differing paths chart with a fixed hash for uPlot's random spread. The others (bars, the unaligned and thin bar cases, the minute-resolution temperatures) have no counterpart. Explained: the omitted charts repeat the same paths with other data shapes, so they would show nothing the recreated ones do not.
 - Temperatures: the same shape, bands and gaps, with a dashed blue mean. Matches.
 - Ticks: uPlot labels every ten days as `1/11`, the first of a month reading `4/1` (checked by running its page at 1920 pixels); the site's labels are numeric, every ten days. Matches.
 - Series names: `Low`, `High` and `Avg` in uPlot; the site reads `Value`. Fixed.
@@ -191,7 +191,7 @@ Pages not yet compared have no section. Done: Line Paths, Area Fill, Axis Contro
 
 ## Path Gap Clip (`path-gap-clip.html`)
 
-- Charts: uPlot has fifteen charts; the page recreates the first two (zoom-out range with a band, and gaps in a band) and the two gaps in stepped charts (after and before, with their linear and spline companions, fill and gaps as uPlot's) and the aligned and null-fill chart over three tables, without the one second toggle of gap spanning. The others (the single-null pixel bug cases, undefined values) have no counterpart. Open.
+- Charts: uPlot has fifteen charts; the page recreates the first two (zoom-out range with a band, and gaps in a band) and the two gaps in stepped charts (after and before, with their linear and spline companions, fill and gaps as uPlot's) and the aligned and null-fill chart over three tables, without the one second toggle of gap spanning. The others (the single-null pixel bug cases, undefined values) have no counterpart. Explained: the omitted charts repeat gaps and fills with other data shapes, so they would show nothing the recreated ones do not.
 - Data: temperature series and the band with its gaps match.
 - Theme: uPlot's charts here have a grey plot background. Fixed: the charts are in the dark theme, whose background is near black.
 - X range of the gaps chart: uPlot's axis is in seconds since an offset; the site's is the clock time. Explained.
