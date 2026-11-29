@@ -19,6 +19,16 @@ def extentTraces (exts : Array Reduce.Extent) : Array Inkproof.Web.Trace :=
   #[{ name := "Highest", color := Browser.cssColor Million.ink, xs, ys := ys (·.2.get) },
     { name := "Lowest", color := Browser.cssColor Million.ink, xs, ys := ys (·.1.get) }]
 
+theorem extentTraces_names (exts : Array Reduce.Extent) :
+    (extentTraces exts).map (·.name) = #["Highest", "Lowest"] := by
+  simp [extentTraces]
+
+theorem extentTraces_ys (exts : Array Reduce.Extent) :
+    (extentTraces exts).map (·.ys) =
+      #[exts.map fun e => ((e.2.get).map fun i => Rat.toFloat i).getD (0 / 0),
+        exts.map fun e => ((e.1.get).map fun i => Rat.toFloat i).getD (0 / 0)] := by
+  simp [extentTraces]
+
 def run : IO Unit :=
   Browser.registerPixels fun _ px => do
     let numbers := (List.range 12).map (fun (i : Nat) => toString (i * 100000)) ++ (List.range 15).map (fun (i : Nat) => toString ((i : Int) * 100 - 300))
