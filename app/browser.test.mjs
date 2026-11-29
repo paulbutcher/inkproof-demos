@@ -641,6 +641,19 @@ test('sync cursor: the pointer on one chart draws the cursor on the others, and 
   await page.close();
 });
 
+test('sync cursor: a lock button switches its chart between a shared and a local click lock', async () => {
+  const { page, problems } = await open('sync-cursor/');
+  await page.waitForFunction(() => window.draws.length >= 3);
+  const lock = () => page.evaluate(() => document.getElementById('sync-0').getAttribute('lock'));
+  assert.equal(await lock(), 'shared');
+  await page.click('button[data-lock="sync-0"]');
+  assert.equal(await lock(), 'local');
+  await page.click('button[data-lock="sync-0"]');
+  assert.equal(await lock(), 'shared');
+  assert.deepEqual(problems.filter(p => !p.includes('willReadFrequently')), []);
+  await page.close();
+});
+
 test('sync cursor: pointing at a series focuses the series of the same name on the chart that lists them in another order', async () => {
   const { page, problems } = await open('sync-cursor/');
   await page.waitForFunction(() => window.draws.length >= 5);

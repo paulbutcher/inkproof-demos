@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.51.2
+
+- Sync Cursor adds buttons that switch each chart's click lock between shared and local, on inkproof-web v0.36.0.
+
 ## v0.51.1
 
 - Zoom ranger x and y adds the page whose overview selects a rectangle, and the site uses inkproof-web v0.35.0.
