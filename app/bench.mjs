@@ -18,9 +18,16 @@ const mac = process.platform === 'darwin';
 const dpr = Number(process.env.BENCH_DPR ?? (mac ? 2 : 1));
 const viewport = { width: 1920, height: 1000 };
 const moveSeconds = Number(process.env.BENCH_MOVE_SECONDS ?? 10);
-const pages = [
-  { name: 'uPlot v1.6.32', path: 'bench/uplot.html', legend: i => `document.querySelectorAll('.u-series')[${i + 1}].querySelector('th')` },
-  { name: 'Inkproof', path: 'bench/', legend: i => `document.querySelector('inkproof-chart').shadowRoot.querySelector('button[data-series="${i}"]')` },
+const uplotLegend = i => `document.querySelectorAll('.u-series')[${i + 1}].querySelector('th')`;
+const inkproofLegend = i => `document.querySelector('inkproof-chart').shadowRoot.querySelector('button[data-series="${i}"]')`;
+const pair = (uplot, inkproof) => [
+  { name: 'uPlot v1.6.32', path: uplot, legend: uplotLegend },
+  { name: 'Inkproof', path: inkproof, legend: inkproofLegend },
+];
+// `y` is where the pointer moves, inside the first chart; `redraws` is how many setData redraws a page times.
+const benches = [
+  { title: 'Server events, 55,550 points x 3 series', pages: pair('bench/uplot.html', 'bench/'), y: 350, redraws: 0 },
+  { title: '10M points: 2,000,000 x 1 series and 40,000 x 50 series', pages: pair('bench/10m/uplot.html', 'bench/10m/'), y: 200, redraws: 2 },
 ];
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json' };
@@ -159,7 +166,7 @@ const waitFor = async (d, expr, ms = 120000) => {
   throw new Error(`timed out waiting for ${expr}`);
 };
 
-const centre = async (d, expr) => JSON.parse(await d.evaluate(`(() => { const r = (${expr}).getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`));
+const centre = async (d, expr) => JSON.parse(await d.evaluate(`(() => { const e = (${expr}); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`));
 
 async function sizes(d) {
   const urls = JSON.parse(await d.evaluate(`JSON.stringify(performance.getEntriesByType('resource').map(e => e.name).filter(n => /\\.(js|wasm)$/.test(new URL(n).pathname)))`));
@@ -172,7 +179,7 @@ async function sizes(d) {
   return [bytes / 1000, gz / 1000];
 }
 
-async function once(d, page) {
+async function once(d, page, bench) {
   const url = base + page.path;
   const poll = { peak: 0, on: d.cdp };
   await d.fresh();
@@ -180,10 +187,11 @@ async function once(d, page) {
   const heapLoop = (async () => { while (poll.on) { poll.peak = Math.max(poll.peak, await d.heap().catch(() => 0)); await sleep(10); } })();
   await d.goto(url);
   await waitFor(d, 'window.benchDone !== undefined');
+  if (bench.redraws) await waitFor(d, `(window.benchRedraw ?? []).length >= ${bench.redraws}`);
   await sleep(300);
   poll.on = false;
   await heapLoop;
-  const row = { done: await d.evaluate('window.benchDone'), load: null, heap: null, wasm: null };
+  const row = { done: await d.evaluate('window.benchDone'), prep: await d.evaluate('window.benchPrep ?? null'), redraw: bench.redraws ? await d.evaluate('window.benchRedraw') : null, load: null, heap: null, wasm: null };
   if (d.cdp) {
     row.load = breakdown(await d.stopTrace());
     await d.gc();
@@ -197,7 +205,7 @@ async function once(d, page) {
   const t0 = Date.now();
   for (let i = 0; Date.now() - t0 < moveSeconds * 1000; i++) {
     const phase = (i % 200) / 100;
-    await d.move(60 + 1800 * (phase < 1 ? phase : 2 - phase), 350);
+    await d.move(60 + 1800 * (phase < 1 ? phase : 2 - phase), bench.y);
     await sleep(Math.max(0, t0 + (i + 1) * 10 - Date.now()));
   }
   row.move = d.cdp ? breakdown(await d.stopTrace()) : null;
@@ -223,19 +231,23 @@ let failed = false;
 for (const kind of browsers) {
   let d;
   try { d = await (kind === 'safari' ? safariDriver() : playwrightDriver(kind)); } catch (e) { console.error(`${kind}: ${e.message}`); failed = true; continue; }
-  const rows = [];
+  const done = [];
   try {
-  for (const page of pages) {
-    const samples = [];
-    for (let i = 0; i < runs; i++) {
-      console.error(`${kind}: ${page.name}, run ${i + 1}`);
-      samples.push(await once(d, page));
+  for (const bench of benches.filter(b => b.title.includes(process.env.BENCH_ONLY ?? ''))) {
+    const rows = [];
+    for (const page of bench.pages) {
+      const samples = [];
+      for (let i = 0; i < runs; i++) {
+        console.error(`${kind}: ${bench.title}: ${page.name}, run ${i + 1}`);
+        samples.push(await once(d, page, bench));
+      }
+      const col = k => medianOf(samples.map(s => s[k]));
+      rows.push([page.name, col('size'), col('done'), col('load'), col('heap'), col('move'), col('toggle'),
+                 { gzipKB: col('gzip'), wasmMB: col('wasm'), prep: col('prep'), redraw: col('redraw'), frameMs: { p50: col('p50'), p95: col('p95') } }]);
     }
-    const col = k => medianOf(samples.map(s => s[k]));
-    rows.push([page.name, col('size'), col('done'), col('load'), col('heap'), col('move'), col('toggle'),
-               { gzipKB: col('gzip'), wasmMB: col('wasm'), frameMs: { p50: col('p50'), p95: col('p95') } }]);
+    done.push({ title: bench.title, redraws: bench.redraws, rows });
   }
-  results[kind] = { version: d.version, rows };
+  results[kind] = { version: d.version, benches: done };
   } catch (e) { console.error(`${kind} failed: ${e.message}`); failed = true; }
   await d.close().catch(() => {});
 }
@@ -244,10 +256,14 @@ server.close();
 const f = (v, w = 0) => v == null ? '---' : (+v.toFixed(w)).toString();
 const nums = (a, w) => a == null ? '---' : a.map(v => f(v, w)).join(' ');
 let table = '';
-for (const [kind, { version, rows }] of Object.entries(results)) {
-  table += `\n${kind} ${version}\n\n| lib | size KB (gzip) | done ms | js,rend,paint,sys | heap peak,final MB (wasm) | mousemove ${moveSeconds}s js,rend,paint,sys (p50,p95 ms) | toggle 6x js,rend,paint,sys |\n| --- | --- | --- | --- | --- | --- | --- |\n`;
-  for (const [name, size, done, load, heap, move, toggle, extra] of rows)
-    table += `| ${name} | ${f(size, 1)} (${f(extra.gzipKB, 1)}) | ${f(done)} | ${nums(load)} | ${nums(heap)} (${f(extra.wasmMB, 1)}) | ${nums(move)} (${f(extra.frameMs.p50, 1)}, ${f(extra.frameMs.p95, 1)}) | ${nums(toggle)} |\n`;
+for (const [kind, { version, benches: done }] of Object.entries(results)) {
+  table += `\n${kind} ${version}\n`;
+  for (const { title, redraws, rows } of done) {
+    const redrawHead = redraws ? ' setData redraws ms |' : '';
+    table += `\n${title}\n\n| lib | size KB (gzip) | prep ms | done ms |${redrawHead} js,rend,paint,sys | heap peak,final MB (wasm) | mousemove ${moveSeconds}s js,rend,paint,sys (p50,p95 ms) | toggle 6x js,rend,paint,sys |\n| --- | --- | --- | --- |${redraws ? ' --- |' : ''} --- | --- | --- | --- |\n`;
+    for (const [name, size, done, load, heap, move, toggle, extra] of rows)
+      table += `| ${name} | ${f(size, 1)} (${f(extra.gzipKB, 1)}) | ${f(extra.prep)} | ${f(done)} |${redraws ? ` ${nums(extra.redraw)} |` : ''} ${nums(load)} | ${nums(heap)} (${f(extra.wasmMB, 1)}) | ${nums(move)} (${f(extra.frameMs.p50, 1)}, ${f(extra.frameMs.p95, 1)}) | ${nums(toggle)} |\n`;
+  }
 }
 await mkdir(new URL('./bench-results/', import.meta.url), { recursive: true });
 await writeFile(new URL('./bench-results/results.json', import.meta.url), JSON.stringify({ machine: machine(), browsers: results }, null, '\t'));
