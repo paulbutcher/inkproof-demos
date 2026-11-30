@@ -23,13 +23,13 @@ def Inkproof.Demos.ArcsinhScales.values : Array Rat
 theorem Inkproof.Demos.ArcsinhScales.values_eq : Inkproof.Demos.ArcsinhScales.values = (List.map (fun x => -x) Inkproof.Demos.ArcsinhScales.magnitudes.reverse ++ [0] ++ Inkproof.Demos.ArcsinhScales.magnitudes).toArray
 def Inkproof.Demos.ArcsinhScales.width : Nat
 def Inkproof.Demos.ArcsinhScales.yLabels : Int → List String
-theorem Inkproof.Demos.ArcsinhScales.yLabels_eq : ∀ (k : Int), Inkproof.Demos.ArcsinhScales.yLabels k = List.map (fun t => (Inkproof.Axis.tickLabels Inkproof.Demos.Axes.spec.locale [t]).headD "") (Inkproof.Demos.ArcsinhScales.yTicks k)
+theorem Inkproof.Demos.ArcsinhScales.yLabels_eq : ∀ (k : Int), Inkproof.Demos.ArcsinhScales.yLabels k = Inkproof.Demos.Symlog.labels (Inkproof.Demos.ArcsinhScales.threshold k).toFloat 1e3
 def Inkproof.Demos.ArcsinhScales.yPixel : Int → Float → Float
-theorem Inkproof.Demos.ArcsinhScales.yPixel_eq : ∀ (k : Int), Inkproof.Demos.ArcsinhScales.yPixel k = Inkproof.Scale.Asinh.map Float.asinh (Inkproof.Demos.ArcsinhScales.yScale k)
+theorem Inkproof.Demos.ArcsinhScales.yPixel_eq : ∀ (k : Int), Inkproof.Demos.ArcsinhScales.yPixel k = Inkproof.Demos.Symlog.pixel Inkproof.Demos.ArcsinhScales.frame (Inkproof.Demos.ArcsinhScales.threshold k).toFloat
 def Inkproof.Demos.ArcsinhScales.yScale : Int → Inkproof.Scale.Asinh Float
-theorem Inkproof.Demos.ArcsinhScales.yScale_eq : ∀ (k : Int), Inkproof.Demos.ArcsinhScales.yScale k = { domainStart := Inkproof.Demos.ArcsinhScales.frame.ys.fst.toFloat, domainEnd := Inkproof.Demos.ArcsinhScales.frame.ys.snd.toFloat, rangeStart := Inkproof.Demos.ArcsinhScales.frame.bottom.toFloat, rangeEnd := Inkproof.Demos.ArcsinhScales.frame.top.toFloat, threshold := (Inkproof.Demos.ArcsinhScales.threshold k).toFloat }
+theorem Inkproof.Demos.ArcsinhScales.yScale_eq : ∀ (k : Int), Inkproof.Demos.ArcsinhScales.yScale k = Inkproof.Demos.Symlog.scale Inkproof.Demos.ArcsinhScales.frame (Inkproof.Demos.ArcsinhScales.threshold k).toFloat
 def Inkproof.Demos.ArcsinhScales.yTicks : Int → List Float
-theorem Inkproof.Demos.ArcsinhScales.yTicks_eq : ∀ (k : Int), Inkproof.Demos.ArcsinhScales.yTicks k = List.map (fun x => -x) (Inkproof.Axis.logTicks (Inkproof.Demos.ArcsinhScales.threshold k).toFloat 1e3 Inkproof.Demos.Axes.spec.target).reverse ++ [0] ++ Inkproof.Axis.logTicks (Inkproof.Demos.ArcsinhScales.threshold k).toFloat 1e3 Inkproof.Demos.Axes.spec.target
+theorem Inkproof.Demos.ArcsinhScales.yTicks_eq : ∀ (k : Int), Inkproof.Demos.ArcsinhScales.yTicks k = Inkproof.Demos.Symlog.ticks (Inkproof.Demos.ArcsinhScales.threshold k).toFloat 1e3
 def Inkproof.Demos.ArcsinhScales.yValue : Int → Float → Float
 theorem Inkproof.Demos.ArcsinhScales.yValue_eq : ∀ (k : Int), Inkproof.Demos.ArcsinhScales.yValue k = Inkproof.Scale.Asinh.unmap Float.asinh Float.sinh (Inkproof.Demos.ArcsinhScales.yScale k)
 def Inkproof.Demos.AreaFill.chart : Nat → Array Bool → Inkproof.Demos.Frame → (String → Float × Float) → Inkproof.Scene.DisplayList
@@ -110,12 +110,13 @@ def Inkproof.Demos.Banded.projection : Inkproof.Demos.Lines.Chart → Inkproof.S
 theorem Inkproof.Demos.Banded.projection_y : ∀ (c : Inkproof.Demos.Lines.Chart) (v : Rat), (Inkproof.Demos.Banded.projection c).y v = Inkproof.Float.Float.onRat (Inkproof.Demos.Banded.yPixel c) v
 def Inkproof.Demos.Banded.threshold : Float
 def Inkproof.Demos.Banded.yLabels : List String
-theorem Inkproof.Demos.Banded.yLabels_eq : Inkproof.Demos.Banded.yLabels = List.map (fun t => (Inkproof.Axis.tickLabels Inkproof.Demos.Axes.spec.locale [t]).headD "") Inkproof.Demos.Banded.yTicks
+theorem Inkproof.Demos.Banded.yLabels_eq : Inkproof.Demos.Banded.yLabels = Inkproof.Demos.Symlog.labels Inkproof.Demos.Banded.threshold Inkproof.Demos.Banded.chart.left.range.snd.toFloat
 def Inkproof.Demos.Banded.yPixel : Inkproof.Demos.Lines.Chart → Float → Float
-theorem Inkproof.Demos.Banded.yPixel_eq : ∀ (c : Inkproof.Demos.Lines.Chart), Inkproof.Demos.Banded.yPixel c = Inkproof.Scale.Asinh.map Float.asinh (Inkproof.Demos.Banded.yScale c)
+theorem Inkproof.Demos.Banded.yPixel_eq : ∀ (c : Inkproof.Demos.Lines.Chart), Inkproof.Demos.Banded.yPixel c = Inkproof.Demos.Symlog.pixel c.frame Inkproof.Demos.Banded.threshold
 def Inkproof.Demos.Banded.yScale : Inkproof.Demos.Lines.Chart → Inkproof.Scale.Asinh Float
+theorem Inkproof.Demos.Banded.yScale_eq : ∀ (c : Inkproof.Demos.Lines.Chart), Inkproof.Demos.Banded.yScale c = Inkproof.Demos.Symlog.scale c.frame Inkproof.Demos.Banded.threshold
 def Inkproof.Demos.Banded.yTicks : List Float
-theorem Inkproof.Demos.Banded.yTicks_eq : Inkproof.Demos.Banded.yTicks = List.map (fun x => -x) (Inkproof.Axis.logTicks Inkproof.Demos.Banded.threshold Inkproof.Demos.Banded.chart.left.range.snd.toFloat Inkproof.Demos.Axes.spec.target).reverse ++ [0] ++ Inkproof.Axis.logTicks Inkproof.Demos.Banded.threshold Inkproof.Demos.Banded.chart.left.range.snd.toFloat Inkproof.Demos.Axes.spec.target
+theorem Inkproof.Demos.Banded.yTicks_eq : Inkproof.Demos.Banded.yTicks = Inkproof.Demos.Symlog.ticks Inkproof.Demos.Banded.threshold Inkproof.Demos.Banded.chart.left.range.snd.toFloat
 structure Inkproof.Demos.Bars.Bar : Type
 def Inkproof.Demos.Bars.Bar.commands : Inkproof.Demos.Bars.Bar → Inkproof.Scene.DisplayList
 theorem Inkproof.Demos.Bars.Bar.commands_eq : ∀ (b : Inkproof.Demos.Bars.Bar), b.commands = match b.outline with | Option.none => #[{ layer := 1, color := Inkproof.Scene.Shading.flat b.fill, shape := Inkproof.Scene.Shape.rect b.rect }] | Option.some o => have r := b.rect; match (Min.min r.x0 r.x1, Max.max r.x0 r.x1, Min.min r.y0 r.y1, Max.max r.y0 r.y1) with | (x0, x1, y0, y1) => #[{ layer := 1, color := Inkproof.Scene.Shading.flat o, shape := Inkproof.Scene.Shape.rect { x0 := x0, y0 := y0, x1 := x1, y1 := y1 } }, { layer := 1, color := Inkproof.Scene.Shading.flat b.fill, shape := Inkproof.Scene.Shape.rect { x0 := x0 + b.outlineWidth, y0 := y0 + b.outlineWidth, x1 := x1 - b.outlineWidth, y1 := y1 - b.outlineWidth } }]
@@ -1194,6 +1195,14 @@ constructor Inkproof.Demos.StocksSource.Stock.mk : String → Array Nat → Arra
 field Inkproof.Demos.StocksSource.Stock.symbol : Inkproof.Demos.StocksSource.Stock → String
 field Inkproof.Demos.StocksSource.Stock.volume : Inkproof.Demos.StocksSource.Stock → Array Nat
 def Inkproof.Demos.StocksSource.stocks : Array Inkproof.Demos.StocksSource.Stock
+def Inkproof.Demos.Symlog.labels : Float → Float → List String
+theorem Inkproof.Demos.Symlog.labels_eq : ∀ (t limit : Float), Inkproof.Demos.Symlog.labels t limit = List.map (fun v => (Inkproof.Axis.tickLabels Inkproof.Demos.Axes.spec.locale [v]).headD "") (Inkproof.Demos.Symlog.ticks t limit)
+def Inkproof.Demos.Symlog.pixel : Inkproof.Demos.Frame → Float → Float → Float
+theorem Inkproof.Demos.Symlog.pixel_eq : ∀ (f : Inkproof.Demos.Frame) (t : Float), Inkproof.Demos.Symlog.pixel f t = Inkproof.Scale.Asinh.map Float.asinh (Inkproof.Demos.Symlog.scale f t)
+def Inkproof.Demos.Symlog.scale : Inkproof.Demos.Frame → Float → Inkproof.Scale.Asinh Float
+theorem Inkproof.Demos.Symlog.scale_eq : ∀ (f : Inkproof.Demos.Frame) (t : Float), Inkproof.Demos.Symlog.scale f t = { domainStart := f.ys.fst.toFloat, domainEnd := f.ys.snd.toFloat, rangeStart := f.bottom.toFloat, rangeEnd := f.top.toFloat, threshold := t }
+def Inkproof.Demos.Symlog.ticks : Float → Float → List Float
+theorem Inkproof.Demos.Symlog.ticks_eq : ∀ (t limit : Float), Inkproof.Demos.Symlog.ticks t limit = List.map (fun x => -x) (Inkproof.Axis.logTicks t limit Inkproof.Demos.Axes.spec.target).reverse ++ [0] ++ Inkproof.Axis.logTicks t limit Inkproof.Demos.Axes.spec.target
 structure Inkproof.Demos.Timeline.Chart : Type
 def Inkproof.Demos.Timeline.Chart.axes : Inkproof.Demos.Timeline.Chart → (String → Float × Float) → List Inkproof.Scene.AxisDrawing
 theorem Inkproof.Demos.Timeline.Chart.axes_eq : ∀ (c : Inkproof.Demos.Timeline.Chart) (measure : String → Float × Float), c.axes measure = have f := c.frame; have rows := { categories := Array.map (fun x => x.name) c.rows, rangeStart := f.top.toFloat, rangeEnd := f.bottom.toFloat }; [if c.time = Bool.true then f.timeAxis c.timeTarget measure else Inkproof.Scene.compileLinearAxis Inkproof.Scene.Side.bottom (Inkproof.Demos.plot f) f.xScale Inkproof.Demos.Axes.spec measure f.style, Inkproof.Scene.compileCategoricalAxis Inkproof.Scene.Side.left (Inkproof.Demos.plot f) rows id c.rows.size Inkproof.Demos.Axes.spec.labelGap measure (have __src := f.style; { line := __src.line, lineHalfWidth := __src.lineHalfWidth, tick := __src.tick, tickHalfWidth := __src.tickHalfWidth, tickLength := __src.tickLength, labelGap := __src.labelGap, showLine := __src.showLine, showTicks := __src.showTicks, showLabels := __src.showLabels, labelText := __src.labelText })]

@@ -12,6 +12,7 @@ import Inkproof.Scale
 import Inkproof.Demos.Axes
 import Inkproof.Demos.Frame
 import Inkproof.Demos.Lines
+import Inkproof.Demos.Symlog
 
 namespace Inkproof.Demos.ArcsinhScales
 
@@ -48,16 +49,14 @@ def frame : Frame := Frame.sized width height (1, (values.size : Rat)) (-1000, 1
 theorem frame_eq : frame = Frame.sized width height (1, (values.size : Rat)) (-1000, 1000) := rfl
 
 /-- The arcsinh scale of the y axis for the threshold `k`, from data to pixels. -/
-def yScale (k : Int) : Asinh Float :=
-  ⟨Rat.toFloat frame.ys.1, Rat.toFloat frame.ys.2, Rat.toFloat frame.bottom, Rat.toFloat frame.top, Rat.toFloat (threshold k)⟩
+def yScale (k : Int) : Asinh Float := Symlog.scale frame (Rat.toFloat (threshold k))
 
-theorem yScale_eq (k : Int) : yScale k =
-    ⟨Rat.toFloat frame.ys.1, Rat.toFloat frame.ys.2, Rat.toFloat frame.bottom, Rat.toFloat frame.top, Rat.toFloat (threshold k)⟩ := rfl
+theorem yScale_eq (k : Int) : yScale k = Symlog.scale frame (Rat.toFloat (threshold k)) := rfl
 
 /-- Data to pixels along the y axis. -/
-def yPixel (k : Int) : Float → Float := Asinh.map Float.asinh (yScale k)
+def yPixel (k : Int) : Float → Float := Symlog.pixel frame (Rat.toFloat (threshold k))
 
-theorem yPixel_eq (k : Int) : yPixel k = Asinh.map Float.asinh (yScale k) := rfl
+theorem yPixel_eq (k : Int) : yPixel k = Symlog.pixel frame (Rat.toFloat (threshold k)) := rfl
 
 /-- The data value at a pixel along the y axis. -/
 def yValue (k : Int) : Float → Float := Asinh.unmap Float.asinh Float.sinh (yScale k)
@@ -65,18 +64,14 @@ def yValue (k : Int) : Float → Float := Asinh.unmap Float.asinh Float.sinh (yS
 theorem yValue_eq (k : Int) : yValue k = Asinh.unmap Float.asinh Float.sinh (yScale k) := rfl
 
 /-- Ticks at the powers of ten from the linear threshold up to a thousand, either side of zero, and at zero. -/
-def yTicks (k : Int) : List Float :=
-  let decades := logTicks (Rat.toFloat (threshold k)) 1e3 Axes.spec.target
-  decades.reverse.map (- ·) ++ [0] ++ decades
+def yTicks (k : Int) : List Float := Symlog.ticks (Rat.toFloat (threshold k)) 1e3
 
-theorem yTicks_eq (k : Int) : yTicks k =
-    (logTicks (Rat.toFloat (threshold k)) 1e3 Axes.spec.target).reverse.map (- ·) ++ [0] ++
-      logTicks (Rat.toFloat (threshold k)) 1e3 Axes.spec.target := rfl
+theorem yTicks_eq (k : Int) : yTicks k = Symlog.ticks (Rat.toFloat (threshold k)) 1e3 := rfl
 
-/-- Each tick is written alone, with only the digits it needs, since the ticks span a million-fold range. -/
-def yLabels (k : Int) : List String := (yTicks k).map fun t => (tickLabels Axes.spec.locale [t]).headD ""
+/-- The ticks span a million-fold range. -/
+def yLabels (k : Int) : List String := Symlog.labels (Rat.toFloat (threshold k)) 1e3
 
-theorem yLabels_eq (k : Int) : yLabels k = (yTicks k).map fun t => (tickLabels Axes.spec.locale [t]).headD "" := rfl
+theorem yLabels_eq (k : Int) : yLabels k = Symlog.labels (Rat.toFloat (threshold k)) 1e3 := rfl
 
 /-- Every label the axes may show, for the widest range of ticks, the threshold of a thousandth. -/
 def labelTexts : List String := Axes.linearLabels 1 values.size.toFloat ++ yLabels (-3)

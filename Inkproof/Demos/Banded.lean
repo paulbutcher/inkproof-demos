@@ -9,6 +9,7 @@ import Inkproof.Scale
 import Inkproof.Demos.Axes
 import Inkproof.Demos.Frame
 import Inkproof.Demos.Gradients
+import Inkproof.Demos.Symlog
 
 namespace Inkproof.Demos.Banded
 
@@ -23,27 +24,24 @@ theorem chart_left : chart.left = { range := (-100, 100) } := rfl
 /-- The threshold within which the y axis is linear. -/
 def threshold : Float := 1
 
+/-- The arcsinh scale of the y axis, from data to pixels. -/
+def yScale (c : Lines.Chart) : Asinh Float := Symlog.scale c.frame threshold
+
+theorem yScale_eq (c : Lines.Chart) : yScale c = Symlog.scale c.frame threshold := rfl
+
 /-- Data to pixels along the y axis. -/
-def yScale (c : Lines.Chart) : Asinh Float :=
-  ⟨Rat.toFloat c.left.range.1, Rat.toFloat c.left.range.2, Rat.toFloat c.frame.bottom, Rat.toFloat c.frame.top, threshold⟩
+def yPixel (c : Lines.Chart) : Float → Float := Symlog.pixel c.frame threshold
 
-def yPixel (c : Lines.Chart) : Float → Float := Asinh.map Float.asinh (yScale c)
-
-theorem yPixel_eq (c : Lines.Chart) : yPixel c = Asinh.map Float.asinh (yScale c) := rfl
+theorem yPixel_eq (c : Lines.Chart) : yPixel c = Symlog.pixel c.frame threshold := rfl
 
 /-- Ticks at the powers of ten from the threshold up to the range's end, either side of zero, and at zero. -/
-def yTicks : List Float :=
-  let decades := logTicks threshold (Rat.toFloat chart.left.range.2) Axes.spec.target
-  decades.reverse.map (- ·) ++ [0] ++ decades
+def yTicks : List Float := Symlog.ticks threshold (Rat.toFloat chart.left.range.2)
 
-theorem yTicks_eq : yTicks =
-    (logTicks threshold (Rat.toFloat chart.left.range.2) Axes.spec.target).reverse.map (- ·) ++ [0] ++
-      logTicks threshold (Rat.toFloat chart.left.range.2) Axes.spec.target := rfl
+theorem yTicks_eq : yTicks = Symlog.ticks threshold (Rat.toFloat chart.left.range.2) := rfl
 
-/-- Each tick written alone, with only the digits it needs. -/
-def yLabels : List String := yTicks.map fun t => (tickLabels Axes.spec.locale [t]).headD ""
+def yLabels : List String := Symlog.labels threshold (Rat.toFloat chart.left.range.2)
 
-theorem yLabels_eq : yLabels = yTicks.map fun t => (tickLabels Axes.spec.locale [t]).headD "" := rfl
+theorem yLabels_eq : yLabels = Symlog.labels threshold (Rat.toFloat chart.left.range.2) := rfl
 
 def labelTexts : List String := chart.xLabels ++ yLabels
 

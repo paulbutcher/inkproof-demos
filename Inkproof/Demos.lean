@@ -35,6 +35,7 @@ import Inkproof.Demos.Timeline
 import Inkproof.Demos.Annotations
 import Inkproof.Demos.Stacked
 import Inkproof.Demos.Gradients
+import Inkproof.Demos.Symlog
 import Inkproof.Demos.Banded
 import Inkproof.Demos.LinePaths
 import Inkproof.Demos.CalendarTime
