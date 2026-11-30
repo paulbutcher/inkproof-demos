@@ -1176,14 +1176,41 @@ for (const [path, index, series, label] of [['scatter/', 1, [1, 2], 'scatter'], 
   });
 }
 
-test('a chart that does not zoom lets the wheel scroll the page', async () => {
+const wheelPrevented = page => page.evaluate(() => {
+  window.wheels = [];
+  addEventListener('wheel', e => window.wheels.push(e.defaultPrevented), { passive: false });
+});
+
+test('a chart that does not zoom lets the wheel scroll the page over its plot', async () => {
   const { page, problems } = await open('points/');
-  await page.setViewportSize({ width: 900, height: 300 });
-  await page.waitForFunction(() => document.querySelector('inkproof-chart')?.shadowRoot?.querySelector('canvas'));
-  const box = await page.locator('inkproof-chart').first().boundingBox();
-  await page.mouse.move(box.x + box.width / 2, Math.min(box.y + 50, 250));
-  await page.mouse.wheel(0, 200);
-  await page.waitForFunction(() => scrollY > 0);
+  await page.setViewportSize({ width: 900, height: 600 });
+  await page.waitForFunction(() => document.querySelectorAll('inkproof-chart').length === 4 && [...document.querySelectorAll('inkproof-chart')].every(c => c.shadowRoot?.querySelector('canvas')));
+  await wheelPrevented(page);
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate(() => scrollTo(0, 0));
+    const chart = page.locator('inkproof-chart').nth(i);
+    await chart.scrollIntoViewIfNeeded();
+    const box = await chart.boundingBox();
+    const before = await page.evaluate(() => ({ scroll: scrollY, views: window.views.length }));
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, await page.evaluate(() => scrollY + innerHeight < document.documentElement.scrollHeight - 100 ? 100 : -100));
+    await page.waitForFunction(y => scrollY !== y, before.scroll);
+    assert.equal(await page.evaluate(() => window.views.length), before.views, `chart ${i} view unchanged`);
+  }
+  const wheels = await page.evaluate(() => window.wheels);
+  assert.ok(wheels.length > 0 && wheels.every(p => !p), `wheels prevented: ${wheels}`);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a chart that zooms takes the wheel over its plot', async () => {
+  const { page, problems, at } = await openZoom('zoom-wheel/');
+  await wheelPrevented(page);
+  const [x, y] = at(200, 150);
+  await page.mouse.move(x, y);
+  await page.mouse.wheel(0, -100);
+  await settled(page, 1);
+  assert.deepEqual(await page.evaluate(() => window.wheels), [true]);
   assert.deepEqual(problems, []);
   await page.close();
 });

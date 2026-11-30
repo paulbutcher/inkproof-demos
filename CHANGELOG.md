@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.53.1
+
+- Charts that only read the cursor let the page scroll over their plot, on inkproof-web v0.38.0; the zoom pages still zoom.
+
 ## v0.53.0
 
 - Gradients' banded chart has a symmetric logarithmic y axis from -100 to 100, as uPlot's, and its cursor reads data values.

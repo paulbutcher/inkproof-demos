@@ -68,12 +68,12 @@ theorem traceOf_eq (name : String) (color : Color) (hidden : Bool) (s : Core.Ser
 
 /-- What a chart drawn in `f` tells the page: the legend's traces, and a plot of fixed ranges for the cursor to move over. -/
 def accessOf (name : String) (f : Frame) (traces : Array Trace) : Access :=
-  { name, series := traces.map fun _ => "line", points := (traces.map (·.xs.size)).foldl max 0, view := some f.viewConfig, plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), traces }
+  { name, series := traces.map fun _ => "line", points := (traces.map (·.xs.size)).foldl max 0, view := some f.viewConfig, zoomable := false, plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), traces }
 
 theorem accessOf_traces (name : String) (f : Frame) (traces : Array Trace) : (accessOf name f traces).traces = traces := rfl
 
 theorem accessOf_eq (name : String) (f : Frame) (traces : Array Trace) : accessOf name f traces =
-    { name, series := traces.map fun _ => "line", points := (traces.map (·.xs.size)).foldl max 0, view := some f.viewConfig,
+    { name, series := traces.map fun _ => "line", points := (traces.map (·.xs.size)).foldl max 0, view := some f.viewConfig, zoomable := false,
       plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), traces } := rfl
 
 /-- The coloured series as the legend's, those `off` marks hidden, each named as `names` says and `Value` where it doesn't, as uPlot names a series without a label. -/
@@ -127,11 +127,11 @@ def font : String := Host.textFont Axes.text
 
 /-- The access of a chart in `f` whose legend reads `groups`, and which has a cursor over the plot. -/
 def groupsAccess (name : String) (f : Frame) (groups : Array ValueGroup) : Access :=
-  { name, points := (groups.getD 0 { name, color := "", labels := #[], xs := #[] }).xs.size, view := some f.viewConfig,
+  { name, points := (groups.getD 0 { name, color := "", labels := #[], xs := #[] }).xs.size, view := some f.viewConfig, zoomable := false,
     plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), groups }
 
 theorem groupsAccess_eq (name : String) (f : Frame) (groups : Array ValueGroup) : groupsAccess name f groups =
-    { name, points := (groups.getD 0 { name, color := "", labels := #[], xs := #[] }).xs.size, view := some f.viewConfig,
+    { name, points := (groups.getD 0 { name, color := "", labels := #[], xs := #[] }).xs.size, view := some f.viewConfig, zoomable := false,
       plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), groups } := rfl
 
 /-- The scene of a chart in `f`: `chart` draws the data, given the width and height of text, and the axes' labels go over it. With `traces` or `groups` it has a legend, and a cursor over the plot. -/
@@ -354,7 +354,7 @@ def barScene (px : Pixels) (chart : Bars.Chart) (off : Option (Array Bool) := no
   let shown := off.elim c (hideBars c)
   let s ← sidedScene px c.texts c.sides c.axes shown.display
   pure { s with labels := s.labels ++ barLabels shown { color := px.theme.elim ({} : TextStyle).color (·.text) },
-                access := { name := "Bars", traces := off.elim #[] (barTraces c), view := some (Hover.plane c.plot).viewConfig,
+                access := { name := "Bars", traces := off.elim #[] (barTraces c), view := some (Hover.plane c.plot).viewConfig, zoomable := false,
                             plotOrigin := (Rat.toFloat c.plot.x0, Rat.toFloat c.plot.y0), items := Hover.barItems shown } }
 
 /-- The legend's group of values named `labels`, one row of `values` for each category of `p`, drawn in `color`; the group is the chart's marks, so it cannot be hidden. -/
@@ -372,7 +372,7 @@ def paneScene (px : Pixels) (pane : Pane.Pane) (shapes : Scene.DisplayList) (nam
   let s ← sidedScene px p.texts p.sides p.axes (p.display shapes)
   let f := p.frame
   pure { s with access := if groups.isEmpty then {} else
-    { name, points := p.groups.size, view := some f.viewConfig, plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), groups, items } }
+    { name, points := p.groups.size, view := some f.viewConfig, zoomable := false, plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), groups, items } }
 
 /-- The places along x where row `r` has a state to read, with the state: each bar's two ends, and the middle of each gap between bars, which has none. -/
 def rowStates (r : Timeline.Row) : Array (Rat × Option String) :=
@@ -404,7 +404,7 @@ def timelineScene (px : Pixels) (chart : Timeline.Chart) : IO Scene := do
   let f := c.frame
   let labels := c.texts.map fun (text, x, y) =>
     { text, x := Rat.toFloat x, y := Rat.toFloat y, align := if c.centred then .center else .start, baseline := .middle, font := Host.textFont { family := "Arial", size := 14 } }
-  let access : Access := { name := c.name, points := c.rows.size, view := some f.viewConfig, plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), groups := c.rows.map rowGroup, items := Hover.spanItems c }
+  let access : Access := { name := c.name, points := c.rows.size, view := some f.viewConfig, zoomable := false, plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), groups := c.rows.map rowGroup, items := Hover.spanItems c }
   pure { s with labels := s.labels ++ labels, access }
 
 end Inkproof.Demos.Browser

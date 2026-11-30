@@ -20,7 +20,7 @@ def scene (seed : Nat) (hidden : Array Bool) (px : Browser.Pixels) : IO Scene :=
     { name := "Value", color := s!"rgb({stroke.r},{stroke.g},{stroke.b})", hidden := hidden.getD i false,
       xs := s.xs.map Rat.toFloat, ys := s.values.map fun y => (y.getD 0).toFloat : Trace }).toArray
   pure { commands := px.frameBytes (AreaFill.chart seed hidden f measure) px.background, labels,
-         access := { name := "Area Fill", series := traces.map fun _ => "line", points := 30, view := some (AreaFill.config f),
+         access := { name := "Area Fill", series := traces.map fun _ => "line", points := 30, view := some (AreaFill.config f), zoomable := false,
                      plotOrigin := (Rat.toFloat f.left, Rat.toFloat f.top), traces } }
 
 def run : IO Unit := do
