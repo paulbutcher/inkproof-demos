@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.54.1
+
+- The macOS job's benchmark step fails when a column of Inkproof's in `app/bench-baseline.json` is more than 10% worse, naming the page, browser, column and both values.
+
 ## v0.54.0
 
 - A benchmark page, `bench/`, draws uPlot's `bench/uPlot.html` chart from its data, with uPlot 1.6.32 beside it at `bench/uplot.html`, and `npm run bench` measures both as uPlot's README does.

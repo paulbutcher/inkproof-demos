@@ -8,6 +8,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { execSync, spawn } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { columns, regressions } from './benchgate.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const root = new URL('./dist/', import.meta.url).pathname;
@@ -252,5 +253,17 @@ for (const [kind, { version, rows }] of Object.entries(results)) {
 await mkdir(new URL('./bench-results/', import.meta.url), { recursive: true });
 await writeFile(new URL('./bench-results/results.json', import.meta.url), JSON.stringify({ machine: machine(), browsers: results }, null, '\t'));
 await writeFile(new URL('./bench-results/table.md', import.meta.url), table);
+const baseline = JSON.parse(await readFile(new URL('./bench-baseline.json', import.meta.url), 'utf8'));
+const gated = {};
+for (const [kind, { rows }] of Object.entries(results)) {
+  const row = rows.find(r => r[0] === 'Inkproof');
+  gated[kind] = columns(row);
+  if (!mac) continue;
+  const bad = regressions(kind, 'Inkproof', gated[kind], baseline[kind]?.Inkproof);
+  for (const m of bad) console.error(`regression: ${m}`);
+  if (bad.length) failed = true;
+  if (!baseline[kind]) console.error(`${kind}: no baseline committed, nothing gated`);
+}
+console.log(`Gate columns, for a baseline: ${JSON.stringify(gated)}`);
 console.log(`Median of ${runs} runs, device pixel ratio ${dpr}, ${JSON.stringify(machine())}\n${table}`);
 if (failed) process.exitCode = 1;
