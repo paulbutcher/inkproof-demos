@@ -3,10 +3,14 @@
   "private": true,
   "description": "Builds the demo pages with Lasm for the browser and tests them in Chromium.",
   "type": "module",
+  "scripts": { "bench": "node bench.mjs" },
   "devDependencies": {
     "@lasm/cli": "0.8.0",
     "playwright": "1.64.1",
+    "uplot": "1.6.32",
     "vite": "8.3.8"
   },
-  "engines": { "node": ">=24.0.0" }
+  "engines": {
+    "node": ">=24.0.0"
+  }
 }

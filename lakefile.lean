@@ -45,6 +45,7 @@ lean_lib InkproofDemosBrowser where
     `Inkproof.Demos.Pages.ArcsinhScales,
     `Inkproof.Demos.Pages.CustomScales,
     `Inkproof.Demos.Pages.AxisControl,
+    `Inkproof.Demos.Pages.Bench,
     `Inkproof.Demos.Pages.BoxWhisker,
     `Inkproof.Demos.Pages.CalendarTime,
     `Inkproof.Demos.Pages.Candlestick,

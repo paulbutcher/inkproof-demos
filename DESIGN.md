@@ -23,3 +23,7 @@ Candles, boxes and timeline bars are rectangles, strips and markers placed in pi
 ## Lean core in the pages
 
 Totals, extremes, superscript exponents and decimal constants are Init's (`Array.sum`, `Array.max?`, `List.min?`, `Nat.toSuperscriptString`, `Rat.ofScientific`), not the site's own. They are plain structural code with no JavaScript FFI, so they run under Lasm unchanged; the pages are built under Lasm to check it.
+
+## Benchmark
+
+`bench/` draws uPlot's `bench/uPlot.html` chart from its `data.json`, fetched and prepared by the page, and `bench/uplot.html` is that page run against uPlot from npm (a development dependency of `app/`, copied beside it by `vite.config.js`). Both set `window.benchDone` to the milliseconds from building the chart to its first frame. The page has its own program, `BenchMain.lean`, so its size is that of one chart; its imports are narrow because every module a program links runs its constants when it starts, which costs the shared program of the other pages over a second. `app/bench.mjs` drives each browser GUILD_BROWSERS names, through Playwright or `safaridriver`, reading sizes from the resource timing and breakdowns from a Chromium trace; V8 emits no trace events for WebAssembly, so the time of a task outside every event counts as script.

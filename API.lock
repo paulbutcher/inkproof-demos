@@ -180,6 +180,44 @@ field Inkproof.Demos.Bars.Series.range : Inkproof.Demos.Bars.Series → Rat × R
 field Inkproof.Demos.Bars.Series.values : Inkproof.Demos.Bars.Series → Array (Option Rat)
 def Inkproof.Demos.Bars.slot : Rat → Rat → Nat → Nat → Rat × Rat
 theorem Inkproof.Demos.Bars.slot_eq : ∀ (start len : Rat) (n s : Nat), Inkproof.Demos.Bars.slot start len n s = (start + len * ↑s / ↑n, start + len * (↑s + 1) / ↑n)
+structure Inkproof.Demos.Bench.Prepared : Type
+field Inkproof.Demos.Bench.Prepared.cpu : Inkproof.Demos.Bench.Prepared → Array Int
+constructor Inkproof.Demos.Bench.Prepared.mk : Nat → Array Int → Array Int → Array Int → Inkproof.Demos.Bench.Prepared
+field Inkproof.Demos.Bench.Prepared.ram : Inkproof.Demos.Bench.Prepared → Array Int
+field Inkproof.Demos.Bench.Prepared.start : Inkproof.Demos.Bench.Prepared → Nat
+field Inkproof.Demos.Bench.Prepared.tcp : Inkproof.Demos.Bench.Prepared → Array Int
+def Inkproof.Demos.Bench.Prepared.total : Inkproof.Demos.Bench.Prepared → Nat
+theorem Inkproof.Demos.Bench.Prepared.total_eq : ∀ (p : Inkproof.Demos.Bench.Prepared), p.total = p.cpu.size
+def Inkproof.Demos.Bench.axes : Inkproof.Demos.Bench.Prepared → (String → Float × Float) → optParam (Option Inkproof.Scene.Theme) Option.none → List Inkproof.Scene.AxisDrawing
+def Inkproof.Demos.Bench.chart : Inkproof.Demos.Bench.Prepared → Nat → List (Array Inkproof.Demos.Reduce.Extent) → Array Bool → (String → Float × Float) → optParam (Option Inkproof.Scene.Theme) Option.none → Inkproof.Scene.DisplayList
+theorem Inkproof.Demos.Bench.chart_eq : ∀ (p : Inkproof.Demos.Bench.Prepared) (cols : Nat) (exts : List (Array Inkproof.Demos.Reduce.Extent)) (off : Array Bool) (measure : String → Float × Float) (theme : Option Inkproof.Scene.Theme), Inkproof.Demos.Bench.chart p cols exts off measure theme = List.foldl (fun x1 x2 => x1 ++ x2.display) #[] (Inkproof.Demos.Bench.axes p measure theme) ++ Array.flatMap (fun x => match x with | ((color, e), i) => if off.getD i Bool.false = Bool.true then #[] else Inkproof.Scene.compileEnvelopeOfExtents { layer := i + 1, color := Inkproof.Scene.Shading.flat color } (Inkproof.Demos.Bench.projectionOn p cols (if (i == 2) = Bool.true then Inkproof.Demos.Bench.rightYs else Inkproof.Demos.Bench.leftYs)) e) (Inkproof.Demos.ServerEvents.colors.zip exts).zipIdx.toArray
+def Inkproof.Demos.Bench.columnsFor : Rat → Nat
+theorem Inkproof.Demos.Bench.columnsFor_eq : ∀ (ratio : Rat), Inkproof.Demos.Bench.columnsFor ratio = (((Inkproof.Demos.Bench.panel { }).right - (Inkproof.Demos.Bench.panel { }).left) * ratio).ceil.toNat
+def Inkproof.Demos.Bench.extents : Inkproof.Demos.Bench.Prepared → Nat → List (Array Inkproof.Demos.Reduce.Extent)
+theorem Inkproof.Demos.Bench.extents_eq : ∀ (p : Inkproof.Demos.Bench.Prepared) (cols : Nat), Inkproof.Demos.Bench.extents p cols = List.map (fun v => Inkproof.Demos.Reduce.columnExtents (Inkproof.Demos.Reduce.pyramid v) p.total cols) [p.cpu, p.ram, p.tcp]
+def Inkproof.Demos.Bench.hundredths : Float → Int
+theorem Inkproof.Demos.Bench.hundredths_eq : ∀ (v : Float), Inkproof.Demos.Bench.hundredths v = Int.ofNat (v * 100).round.toUInt64.toNat
+instance Inkproof.Demos.Bench.instBEqPrepared : BEq Inkproof.Demos.Bench.Prepared
+def Inkproof.Demos.Bench.instBEqPrepared.beq : Inkproof.Demos.Bench.Prepared → Inkproof.Demos.Bench.Prepared → Bool
+def Inkproof.Demos.Bench.labelTexts : Inkproof.Demos.Bench.Prepared → Array String
+theorem Inkproof.Demos.Bench.labelTexts_eq : ∀ (p : Inkproof.Demos.Bench.Prepared), Inkproof.Demos.Bench.labelTexts p = ((Inkproof.Demos.Bench.panel p).spacedTimeTicks Inkproof.Demos.Axes.numericDates).snd.fst.toArray ++ Inkproof.Demos.Bench.leftTicks.snd.toArray ++ Inkproof.Demos.Bench.rightTicks.snd.toArray
+def Inkproof.Demos.Bench.leftTicks : List Float × List String
+theorem Inkproof.Demos.Bench.leftTicks_eq : Inkproof.Demos.Bench.leftTicks = Inkproof.Demos.Axes.spacedTicks Inkproof.Demos.Bench.leftYs.fst.toFloat Inkproof.Demos.Bench.leftYs.snd.toFloat (Inkproof.Demos.Bench.panel { }).yExtent Inkproof.Demos.Axes.ySpacing "%"
+def Inkproof.Demos.Bench.leftYs : Rat × Rat
+def Inkproof.Demos.Bench.panel : Inkproof.Demos.Bench.Prepared → Inkproof.Demos.Frame
+theorem Inkproof.Demos.Bench.panel_eq : ∀ (p : Inkproof.Demos.Bench.Prepared), Inkproof.Demos.Bench.panel p = { left := 60, right := 1860, top := 36, bottom := 560, xs := (↑p.start, ↑p.start + 60 * ↑p.total), ys := Inkproof.Demos.Bench.leftYs }
+def Inkproof.Demos.Bench.prepare : Array Float → Inkproof.Demos.Bench.Prepared
+theorem Inkproof.Demos.Bench.prepare_eq : ∀ (packed : Array Float), Inkproof.Demos.Bench.prepare packed = if (packed.getD 0 0).toUInt64.toNat < 7 then { } else have fields := (packed.getD 0 0).toUInt64.toNat; have rows := (packed.size - (fields + 1)) / fields; have cell := fun r k => packed.getD (fields + 1 + r * fields + k) 0; { start := (cell 0 0 * 60).toUInt64.toNat, cpu := Array.map (fun r => Inkproof.Demos.Bench.hundredths (Inkproof.Demos.Bench.round3 (100 - cell r 1))) (Array.range rows), ram := Array.map (fun r => Inkproof.Demos.Bench.hundredths (Inkproof.Demos.Bench.round2 (100 * cell r 5 / (cell r 5 + cell r 6)))) (Array.range rows), tcp := Array.map (fun r => Inkproof.Demos.Bench.hundredths (cell r 3)) (Array.range rows) }
+def Inkproof.Demos.Bench.projectionOn : Inkproof.Demos.Bench.Prepared → Nat → Rat × Rat → Inkproof.Scene.Projection Nat Int
+theorem Inkproof.Demos.Bench.projectionOn_x : ∀ (p : Inkproof.Demos.Bench.Prepared) (cols : Nat) (range : Rat × Rat) (c : Nat), (Inkproof.Demos.Bench.projectionOn p cols range).x c = { domainStart := 0, domainEnd := ↑cols, rangeStart := (Inkproof.Demos.Bench.panel p).left, rangeEnd := (Inkproof.Demos.Bench.panel p).right }.map ↑c
+theorem Inkproof.Demos.Bench.projectionOn_y : ∀ (p : Inkproof.Demos.Bench.Prepared) (cols : Nat) (range : Rat × Rat) (v : Int), (Inkproof.Demos.Bench.projectionOn p cols range).y v = { domainStart := range.fst, domainEnd := range.snd, rangeStart := (Inkproof.Demos.Bench.panel p).bottom, rangeEnd := (Inkproof.Demos.Bench.panel p).top }.map (↑v / 100)
+def Inkproof.Demos.Bench.rightTicks : List Float × List String
+theorem Inkproof.Demos.Bench.rightTicks_eq : Inkproof.Demos.Bench.rightTicks = Inkproof.Demos.Axes.spacedTicks Inkproof.Demos.Bench.rightYs.fst.toFloat Inkproof.Demos.Bench.rightYs.snd.toFloat (Inkproof.Demos.Bench.panel { }).yExtent Inkproof.Demos.Axes.ySpacing " MB"
+def Inkproof.Demos.Bench.rightYs : Rat × Rat
+def Inkproof.Demos.Bench.round2 : Float → Float
+theorem Inkproof.Demos.Bench.round2_eq : ∀ (v : Float), Inkproof.Demos.Bench.round2 v = (v * 100).round / 100
+def Inkproof.Demos.Bench.round3 : Float → Float
+theorem Inkproof.Demos.Bench.round3_eq : ∀ (v : Float), Inkproof.Demos.Bench.round3 v = (v * 1000).round / 1000
 def Inkproof.Demos.BoxSource.benchmarks : Array (String × Array (Array Nat))
 def Inkproof.Demos.BoxSource.frameworks : Array String
 structure Inkproof.Demos.Boxes.Box : Type

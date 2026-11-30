@@ -3,7 +3,12 @@ Copyright (c) 2026 Paul Butcher. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Inkproof.Scene.Scale
-import Inkproof.Demos
+import Inkproof.Demos.Axes
+import Inkproof.Demos.Hover
+import Inkproof.Demos.Lines
+import Inkproof.Demos.Pane
+import Inkproof.Demos.Scatter
+import Inkproof.Demos.Timeline
 import Inkproof.Web.Host.Axis
 import Inkproof.Web.Host.Chart
 import Inkproof.Web.Host.Measure

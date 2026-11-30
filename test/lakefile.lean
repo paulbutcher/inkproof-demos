@@ -39,4 +39,9 @@ script test do
     let child ← IO.Process.spawn { cmd, args, cwd := app, env := #[("LASM_EDITOR", some "0")] }
     let code ← child.wait
     if code != 0 then return code
+  if (← IO.getEnv "GUILD_BROWSERS").isSome then
+    IO.println "== bench"
+    let child ← IO.Process.spawn { cmd := "node", args := #["bench.mjs"], cwd := app }
+    let code ← child.wait
+    if code != 0 then return code
   return 0

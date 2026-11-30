@@ -84,7 +84,7 @@ test('every demo the index lists opens from its relative link without console er
   assert.deepEqual(problems, []);
   for (const link of links) {
     const demo = await open(link);
-    await demo.page.waitForFunction(() => window.draws.length >= 1);
+    await demo.page.waitForFunction(() => window.draws.length >= 1 || window.benchDone !== undefined);
     assert.deepEqual(demo.problems, [], link);
     await demo.page.close();
   }
@@ -236,6 +236,26 @@ test('server events: the legend gives each series in its unit', async () => {
   assert.match(text, /CPU[^%]*%/);
   assert.match(text, /TCP Out[^M]*MB/);
   assert.deepEqual(problems.filter(p => !p.includes('willReadFrequently')), []);
+  await page.close();
+});
+
+test('bench draws uPlot\'s server events data and reports when it is drawn', async () => {
+  const { page, problems } = await open('bench/');
+  await page.waitForFunction(() => window.benchDone !== undefined);
+  const { red, green, blue } = await colours(page);
+  assert.ok(red > 0 && green > 0 && blue > 0, `red ${red}, green ${green}, blue ${blue}`);
+  assert.ok(await page.evaluate(() => window.benchDone) > 0);
+  await page.locator('inkproof-chart').hover();
+  await page.waitForFunction(() => /CPU: [0-9.]+%/.test(document.querySelector('inkproof-chart').shadowRoot.querySelector('.legend')?.textContent ?? ''));
+  assert.deepEqual(problems.filter(p => !p.includes('willReadFrequently')), []);
+  await page.close();
+});
+
+test('bench: the uPlot reference page runs beside it', async () => {
+  const { page, problems } = await open('bench/uplot.html');
+  await page.waitForFunction(() => window.benchDone !== undefined);
+  assert.equal(await page.locator('.u-series').count(), 4);
+  assert.deepEqual(problems, []);
   await page.close();
 });
 

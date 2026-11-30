@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Inkproof.Demos.ZoomPage
 import Inkproof.Demos.Browser
+import Inkproof.Demos.Linked
 
 namespace Page.TooltipLegend
 

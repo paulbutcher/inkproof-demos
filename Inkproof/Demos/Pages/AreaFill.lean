@@ -5,6 +5,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Lasm.JS
 import Inkproof.Web.Access
 import Inkproof.Demos.Browser
+import Inkproof.Demos.Frame
+import Inkproof.Demos.Data
+import Inkproof.Demos.AreaFill
 
 namespace Page.AreaFill
 

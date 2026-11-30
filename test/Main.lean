@@ -170,6 +170,24 @@ private def serverEventsTest : Except String Unit := do
   check (right.labels.all fun l => l.anchor.x ≥ ServerEvents.panel.right) "the right axis labels lie right of the plot"
   check (right.display.size ≤ 2 * right.labels.length) "the right axis draws ticks only, no grid"
 
+private def benchTest : Except String Unit := do
+  let packed : Array Float := #[7, 0, 0, 0, 0, 0, 0, 0, 100, 99.5, 0, 2.25, 0, 30, 70, 101, 90, 0, 1, 0, 25, 75]
+  let p := Bench.prepare packed
+  check (p.start == 6000 && p.total == 2) "a row is a sample, timed in seconds from the file's minutes"
+  check (p.cpu == #[50, 1000] && p.ram == #[3000, 2500] && p.tcp == #[225, 100]) "CPU is 100 minus idle, RAM the share used and TCP Out what was sent, in hundredths"
+  check (Bench.prepare #[] == {} && Bench.prepare #[3, 0, 0, 0, 1] == {}) "a file with fewer than seven fields has no samples"
+  let measure := fun (t : String) => (7.0 * t.length.toFloat, 14.0)
+  let wave (m : Nat) : Array Int := (Array.range 5000).map fun i => Int.ofNat (i % m)
+  let big : Bench.Prepared := { start := 0, cpu := wave 97, ram := wave 89, tcp := wave 83 }
+  let cols := Bench.columnsFor 2
+  check (cols == 3600) "a column for each device pixel of the plot"
+  let exts := Bench.extents big cols
+  check (exts.all (·.size == cols)) "one extent per column and series"
+  let all := Bench.chart big cols exts #[] measure
+  let hidden := Bench.chart big cols exts #[false, true] measure
+  let layers (d : DisplayList) := d.toList.map (·.layer) |>.filter (· ≥ 1)
+  check (layers all == [1, 2, 3] && layers hidden == [1, 3]) "a series the legend hid is not drawn, and the others are"
+
 private def axisControlTest : Except String Unit := do
   let measure := fun (t : String) => (7.0 * t.length.toFloat, 14.0)
   check (AxisControl.series.xs.size == AxisControl.n) "the series has every point"
@@ -505,4 +523,4 @@ private def parityTest : Except String Unit := do
     check (!strokes.isEmpty && strokes.all fun (hw, _) => hw == 1 / 2) s!"{name}: the series is one pixel wide, uPlot's default"
 
 def main (args : List String) : IO UInt32 :=
-  runTests [⟨"area fill", areaFillTest⟩, ⟨"area fill axes", axesTest⟩, ⟨"log scales", logScalesTest⟩, ⟨"log scales 2", logScales2Test⟩, ⟨"axis control", axisControlTest⟩, ⟨"time series pages", linesTest⟩, ⟨"million", millionTest⟩, ⟨"server events", serverEventsTest⟩, ⟨"gallery B", galleryBTest⟩, ⟨"bars", barsTest⟩, ⟨"latency histogram", latencyTest⟩, ⟨"heatmaps", heatmapTest⟩, ⟨"zoom", zoomTest⟩, ⟨"linked", linkedTest⟩, ⟨"candlestick", candlesTest⟩, ⟨"box and whisker", boxesTest⟩, ⟨"timeline", timelineTest⟩, ⟨"annotations", annotationsTest⟩, ⟨"stacked series", stackedTest⟩, ⟨"stacked strokes", stackedStrokeTest⟩, ⟨"line paths", linePathsTest⟩, ⟨"gradients", gradientsTest⟩, ⟨"gradient rings", gradientRingsTest⟩, ⟨"calendar time", calendarTimeTest⟩, ⟨"arcsinh scales", arcsinhTest⟩, ⟨"custom scales", customScalesTest⟩, ⟨"parity with uPlot", parityTest⟩, ⟨"hover", hoverTest⟩, ⟨"dark theme", darkThemeTest⟩, platformTest (args.contains "--expect-wasm")]
+  runTests [⟨"area fill", areaFillTest⟩, ⟨"area fill axes", axesTest⟩, ⟨"log scales", logScalesTest⟩, ⟨"log scales 2", logScales2Test⟩, ⟨"axis control", axisControlTest⟩, ⟨"time series pages", linesTest⟩, ⟨"million", millionTest⟩, ⟨"server events", serverEventsTest⟩, ⟨"benchmark data", benchTest⟩, ⟨"gallery B", galleryBTest⟩, ⟨"bars", barsTest⟩, ⟨"latency histogram", latencyTest⟩, ⟨"heatmaps", heatmapTest⟩, ⟨"zoom", zoomTest⟩, ⟨"linked", linkedTest⟩, ⟨"candlestick", candlesTest⟩, ⟨"box and whisker", boxesTest⟩, ⟨"timeline", timelineTest⟩, ⟨"annotations", annotationsTest⟩, ⟨"stacked series", stackedTest⟩, ⟨"stacked strokes", stackedStrokeTest⟩, ⟨"line paths", linePathsTest⟩, ⟨"gradients", gradientsTest⟩, ⟨"gradient rings", gradientRingsTest⟩, ⟨"calendar time", calendarTimeTest⟩, ⟨"arcsinh scales", arcsinhTest⟩, ⟨"custom scales", customScalesTest⟩, ⟨"parity with uPlot", parityTest⟩, ⟨"hover", hoverTest⟩, ⟨"dark theme", darkThemeTest⟩, platformTest (args.contains "--expect-wasm")]
