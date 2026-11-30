@@ -98,6 +98,24 @@ def Inkproof.Demos.AxisControl.thousandths : Float → Rat
 theorem Inkproof.Demos.AxisControl.thousandths_eq : ∀ (v : Float), Inkproof.Demos.AxisControl.thousandths v = Rat.ofInt (v * 1000).round.toInt64.toInt / 1000
 def Inkproof.Demos.AxisControl.yTicks : List Float
 theorem Inkproof.Demos.AxisControl.yTicks_eq : Inkproof.Demos.AxisControl.yTicks = Inkproof.Axis.linearTicks (-50) 50 8
+def Inkproof.Demos.Banded.axes : Inkproof.Demos.Lines.Chart → (String → Float × Float) → List Inkproof.Scene.AxisDrawing
+theorem Inkproof.Demos.Banded.axes_eq : ∀ (c : Inkproof.Demos.Lines.Chart) (measure : String → Float × Float), Inkproof.Demos.Banded.axes c measure = [c.xAxis measure, Inkproof.Scene.compilePixelAxis Inkproof.Scene.Side.left (Inkproof.Demos.plot c.frame) c.style measure Inkproof.Demos.Axes.spec.labelGap (List.map (Inkproof.Demos.Banded.yPixel c) Inkproof.Demos.Banded.yTicks) Inkproof.Demos.Banded.yLabels]
+def Inkproof.Demos.Banded.chart : Inkproof.Demos.Lines.Chart
+theorem Inkproof.Demos.Banded.chart_left : Inkproof.Demos.Banded.chart.left = { range := (-100, 100) }
+def Inkproof.Demos.Banded.labelTexts : List String
+theorem Inkproof.Demos.Banded.labelTexts_eq : Inkproof.Demos.Banded.labelTexts = Inkproof.Demos.Banded.chart.xLabels ++ Inkproof.Demos.Banded.yLabels
+def Inkproof.Demos.Banded.layerDisplay : Inkproof.Demos.Lines.Chart → Inkproof.Demos.Lines.Layer → Inkproof.Scene.DisplayList
+theorem Inkproof.Demos.Banded.layerDisplay_eq : ∀ (c : Inkproof.Demos.Lines.Chart) (l : Inkproof.Demos.Lines.Layer), Inkproof.Demos.Banded.layerDisplay c l = Inkproof.Scene.compileLine { paint := { layer := 1, color := l.strokeShading (Inkproof.Demos.Banded.projection c) }, halfWidth := l.halfWidth, dash := l.dash, join := l.join } (Inkproof.Demos.Banded.projection c) l.segments ++ match l.rings with | Option.some r => Array.flatMap (fun x => match x with | (x, v) => match v with | Option.some y => Inkproof.Scene.compileRing { layer := 1, outline := l.strokeShading (Inkproof.Demos.Banded.projection c), fill := c.background, radius := r, stroke := 1 } { x := (Inkproof.Demos.Banded.projection c).x x, y := (Inkproof.Demos.Banded.projection c).y y } | Option.none => #[]) l.data.points | Option.none => #[]
+def Inkproof.Demos.Banded.projection : Inkproof.Demos.Lines.Chart → Inkproof.Scene.Projection Rat Rat
+theorem Inkproof.Demos.Banded.projection_y : ∀ (c : Inkproof.Demos.Lines.Chart) (v : Rat), (Inkproof.Demos.Banded.projection c).y v = Inkproof.Float.Float.onRat (Inkproof.Demos.Banded.yPixel c) v
+def Inkproof.Demos.Banded.threshold : Float
+def Inkproof.Demos.Banded.yLabels : List String
+theorem Inkproof.Demos.Banded.yLabels_eq : Inkproof.Demos.Banded.yLabels = List.map (fun t => (Inkproof.Axis.tickLabels Inkproof.Demos.Axes.spec.locale [t]).headD "") Inkproof.Demos.Banded.yTicks
+def Inkproof.Demos.Banded.yPixel : Inkproof.Demos.Lines.Chart → Float → Float
+theorem Inkproof.Demos.Banded.yPixel_eq : ∀ (c : Inkproof.Demos.Lines.Chart), Inkproof.Demos.Banded.yPixel c = Inkproof.Scale.Asinh.map Float.asinh (Inkproof.Demos.Banded.yScale c)
+def Inkproof.Demos.Banded.yScale : Inkproof.Demos.Lines.Chart → Inkproof.Scale.Asinh Float
+def Inkproof.Demos.Banded.yTicks : List Float
+theorem Inkproof.Demos.Banded.yTicks_eq : Inkproof.Demos.Banded.yTicks = List.map (fun x => -x) (Inkproof.Axis.logTicks Inkproof.Demos.Banded.threshold Inkproof.Demos.Banded.chart.left.range.snd.toFloat Inkproof.Demos.Axes.spec.target).reverse ++ [0] ++ Inkproof.Axis.logTicks Inkproof.Demos.Banded.threshold Inkproof.Demos.Banded.chart.left.range.snd.toFloat Inkproof.Demos.Axes.spec.target
 structure Inkproof.Demos.Bars.Bar : Type
 def Inkproof.Demos.Bars.Bar.commands : Inkproof.Demos.Bars.Bar → Inkproof.Scene.DisplayList
 theorem Inkproof.Demos.Bars.Bar.commands_eq : ∀ (b : Inkproof.Demos.Bars.Bar), b.commands = match b.outline with | Option.none => #[{ layer := 1, color := Inkproof.Scene.Shading.flat b.fill, shape := Inkproof.Scene.Shape.rect b.rect }] | Option.some o => have r := b.rect; match (Min.min r.x0 r.x1, Max.max r.x0 r.x1, Min.min r.y0 r.y1, Max.max r.y0 r.y1) with | (x0, x1, y0, y1) => #[{ layer := 1, color := Inkproof.Scene.Shading.flat o, shape := Inkproof.Scene.Shape.rect { x0 := x0, y0 := y0, x1 := x1, y1 := y1 } }, { layer := 1, color := Inkproof.Scene.Shading.flat b.fill, shape := Inkproof.Scene.Shape.rect { x0 := x0 + b.outlineWidth, y0 := y0 + b.outlineWidth, x1 := x1 - b.outlineWidth, y1 := y1 - b.outlineWidth } }]

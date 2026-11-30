@@ -407,6 +407,20 @@ test('the gradient page colours each stroke along its gradient', async () => {
   await page.close();
 });
 
+test('the banded chart reads data values on its symmetric log axis', async () => {
+  const { page, problems } = await open('gradients/');
+  await page.waitForFunction(() => window.draws.length >= 5);
+  await page.locator('inkproof-chart').nth(2).scrollIntoViewIfNeeded();
+  const box = await page.locator('inkproof-chart').nth(2).boundingBox();
+  // The plot lies 60 pixels from the left of the 800 pixel chart and spans x from 20 to 60: x = 50 is three quarters across.
+  await page.mouse.move(box.x + 60 + 540, box.y + 100);
+  await page.waitForFunction(() => /Over\/Under/.test(document.querySelectorAll('inkproof-chart')[2].shadowRoot.querySelector('.legend')?.textContent ?? ''));
+  const text = await page.evaluate(() => document.querySelectorAll('inkproof-chart')[2].shadowRoot.querySelector('.legend').textContent);
+  assert.match(text, /-30(?!\d)/);
+  assert.deepEqual(problems.filter(p => !p.includes('willReadFrequently')), []);
+  await page.close();
+});
+
 test('the arcsinh scale page draws again when the threshold slider moves, and says what the threshold is', async () => {
   const { page, problems } = await open('arcsinh-scales/');
   await page.waitForFunction(() => window.draws.length >= 1);

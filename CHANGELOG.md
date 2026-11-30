@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.53.0
+
+- Gradients' banded chart has a symmetric logarithmic y axis from -100 to 100, as uPlot's, and its cursor reads data values.
+
 ## v0.52.0
 
 - Zoom Ranger shows a legend and cursor on its large chart, and the two Log Scales 2 inverted charts share a cursor.
