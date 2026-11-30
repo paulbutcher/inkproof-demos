@@ -22,8 +22,8 @@ def start : Nat := 16427113200
 def xBin : Nat := 150
 def yBin : Nat := 2
 
-/-- The latency of each sample, in milliseconds. -/
-def latencies : Array Float := Latency.draws 5 samples 30 50 3
+/-- The latency of each of `n` samples, in milliseconds. Marked, and taking `n`, so that the compiler does not evaluate a call at program start-up: only this page pays for the draws. -/
+@[never_extract] def latencies (n : Nat) : Array Float := Latency.draws 5 n 30 50 3
 
 /-- The index of the 15 second cell of sample `i`. -/
 def xIndex (i : Nat) : Nat := (start + i) / xBin
@@ -40,28 +40,30 @@ theorem xIndex_mono {i j : Nat} (h : i ≤ j) : xIndex i ≤ xIndex j := by
   exact Nat.div_le_div_right (by omega)
 
 /-- The lowest and highest cell indices that hold a latency. -/
-def yRange : Int × Int :=
+def yRange (latencies : Array Float) : Int × Int :=
   let is := latencies.map yIndex
   (is.foldl min (is.getD 0 0), is.foldl max (is.getD 0 0))
 
-theorem yRange_eq : yRange =
+theorem yRange_eq (latencies : Array Float) : yRange latencies =
     ((latencies.map yIndex).foldl min ((latencies.map yIndex).getD 0 0),
      (latencies.map yIndex).foldl max ((latencies.map yIndex).getD 0 0)) := rfl
 
 def xFirst : Nat := xIndex 0
 def xCount : Nat := xIndex (samples - 1) - xFirst + 1
-def yCount : Nat := (yRange.2 - yRange.1 + 1).toNat
+def yCount (latencies : Array Float) : Nat := ((yRange latencies).2 - (yRange latencies).1 + 1).toNat
 
 /-- How many samples fall in each cell, column by column, lowest cell first. -/
-def counts : Array Nat :=
-  let init := Array.replicate (xCount * yCount) 0
+def counts (latencies : Array Float) : Array Nat :=
+  let yr := yRange latencies
+  let yc := yCount latencies
+  let init := Array.replicate (xCount * yc) 0
   (latencies.zipIdx.foldl (fun (acc : Array Nat) (v, i) =>
-    acc.modify ((xIndex i - xFirst) * yCount + (yIndex v - yRange.1).toNat) (· + 1)) init)
+    acc.modify ((xIndex i - xFirst) * yc + (yIndex v - yr.1).toNat) (· + 1)) init)
 
-theorem counts_eq : counts =
+theorem counts_eq (latencies : Array Float) : counts latencies =
     latencies.zipIdx.foldl (fun (acc : Array Nat) (v, i) =>
-      acc.modify ((xIndex i - xFirst) * yCount + (yIndex v - yRange.1).toNat) (· + 1))
-      (Array.replicate (xCount * yCount) 0) := rfl
+      acc.modify ((xIndex i - xFirst) * yCount latencies + (yIndex v - (yRange latencies).1).toNat) (· + 1))
+      (Array.replicate (xCount * yCount latencies) 0) := rfl
 
 /-- The grey of the least busy cell to the dark purple of the busiest: the palette runs from pale to saturated. -/
 def palette : Array Color := #[
@@ -83,37 +85,39 @@ theorem paletteIndex_lt (least most count : Nat) : paletteIndex least most count
   · exact Nat.lt_of_le_of_lt (Nat.min_le_left _ _) (by decide)
 
 /-- The cells that hold a sample: each centred on its start, 15 seconds wide and 2 ms tall, valued by its count. -/
-def cells : Array (Cell Rat Rat Nat) :=
-  counts.zipIdx.filterMap fun (n, i) =>
+def cells (latencies : Array Float) : Array (Cell Rat Rat Nat) :=
+  let yr := yRange latencies
+  let yc := yCount latencies
+  (counts latencies).zipIdx.filterMap fun (n, i) =>
     if n == 0 then none else
-      let x : Rat := (((xFirst + i / yCount : Nat) : Rat)) * 15
-      let y : Rat := (((yRange.1 + (i % yCount : Nat)) * yBin : Int) : Rat)
+      let x : Rat := (((xFirst + i / yc : Nat) : Rat)) * 15
+      let y : Rat := (((yr.1 + (i % yc : Nat)) * yBin : Int) : Rat)
       some ⟨x - 15 / 2, x + 15 / 2, y - 1, y + 1, some n⟩
 
-theorem cells_eq : cells =
-    counts.zipIdx.filterMap fun (n, i) =>
+theorem cells_eq (latencies : Array Float) : cells latencies =
+    (counts latencies).zipIdx.filterMap fun (n, i) =>
       if n == 0 then none else
-        let x : Rat := (((xFirst + i / yCount : Nat) : Rat)) * 15
-        let y : Rat := (((yRange.1 + (i % yCount : Nat)) * yBin : Int) : Rat)
+        let x : Rat := (((xFirst + i / yCount latencies : Nat) : Rat)) * 15
+        let y : Rat := ((((yRange latencies).1 + (i % yCount latencies : Nat)) * yBin : Int) : Rat)
         some ⟨x - 15 / 2, x + 15 / 2, y - 1, y + 1, some n⟩ := rfl
 
 /-- The chart's frame: the range of cell starts in seconds, and the range of latencies padded. -/
-def chart : Lines.Chart :=
+def chart (latencies : Array Float) : Lines.Chart :=
   { name := "heatmap-cells", width := 1800, height := 600,
     xs := ((xFirst * 15 : Nat), ((xFirst + xCount - 1) * 15 : Nat)), time := true,
-    left := { range := autoRange (1 / 10) ((yRange.1 * yBin : Int) : Rat) ((yRange.2 * yBin : Int) : Rat) }, layers := [] }
+    left := { range := autoRange (1 / 10) (((yRange latencies).1 * yBin : Int) : Rat) (((yRange latencies).2 * yBin : Int) : Rat) }, layers := [] }
 
 /-- The axes, then the cells coloured by how many samples each holds. -/
-def display (measure : String → Float × Float) (theme : Option Theme := none) : DisplayList :=
-  let most := counts.foldl max 0
-  let least := (counts.filter (· > 0)).foldl min most
-  { chart with theme }.display measure ++
-    DisplayList.clip (plot chart.frame) (compileHeatmap 1 (fun n => palette.getD (paletteIndex least most n) ⟨0, 0, 0, 255⟩) ⟨chart.xScale.map, (chart.yScale chart.left).map⟩ cells)
+def display (latencies : Array Float) (measure : String → Float × Float) (theme : Option Theme := none) : DisplayList :=
+  let most := (counts latencies).foldl max 0
+  let least := ((counts latencies).filter (· > 0)).foldl min most
+  { chart latencies with theme }.display measure ++
+    DisplayList.clip (plot (chart latencies).frame) (compileHeatmap 1 (fun n => palette.getD (paletteIndex least most n) ⟨0, 0, 0, 255⟩) ⟨(chart latencies).xScale.map, ((chart latencies).yScale (chart latencies).left).map⟩ (cells latencies))
 
-theorem display_eq (measure : String → Float × Float) (theme : Option Theme) : display measure theme =
-    let most := counts.foldl max 0
-    let least := (counts.filter (· > 0)).foldl min most
-    { chart with theme }.display measure ++
-      DisplayList.clip (plot chart.frame) (compileHeatmap 1 (fun n => palette.getD (paletteIndex least most n) ⟨0, 0, 0, 255⟩) ⟨chart.xScale.map, (chart.yScale chart.left).map⟩ cells) := rfl
+theorem display_eq (latencies : Array Float) (measure : String → Float × Float) (theme : Option Theme) : display latencies measure theme =
+    let most := (counts latencies).foldl max 0
+    let least := ((counts latencies).filter (· > 0)).foldl min most
+    { chart latencies with theme }.display measure ++
+      DisplayList.clip (plot (chart latencies).frame) (compileHeatmap 1 (fun n => palette.getD (paletteIndex least most n) ⟨0, 0, 0, 255⟩) ⟨(chart latencies).xScale.map, ((chart latencies).yScale (chart latencies).left).map⟩ (cells latencies)) := rfl
 
 end Inkproof.Demos.HeatmapCells

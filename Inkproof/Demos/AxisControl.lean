@@ -31,20 +31,20 @@ def thousandths (v : Float) : Rat := (Rat.ofInt (v * 1000).round.toInt64.toInt) 
 
 theorem thousandths_eq (v : Float) : thousandths v = (Rat.ofInt (v * 1000).round.toInt64.toInt) / 1000 := rfl
 
-/-- The `n` points of the series, the noise drawn from a fixed seed so that every visit shows the same chart. -/
-def points : Array (Rat × Option Rat) :=
+/-- The `n` points of the series, the noise drawn from a fixed seed so that every visit shows the same chart. Marked, and taking `n`, so that the compiler does not evaluate a call at program start-up: only this page pays for the points. -/
+@[never_extract] def points (n : Nat) : Array (Rat × Option Rat) :=
   (RandomSampling.nats (mkStdGen 3) n 0 1000).1.mapIdx fun x d =>
     ((x : Rat), some (thousandths (signal x (d.toFloat / 1000 - 0.5))))
 
-theorem points_eq : points = (RandomSampling.nats (mkStdGen 3) n 0 1000).1.mapIdx fun x d =>
+theorem points_eq (n : Nat) : points n = (RandomSampling.nats (mkStdGen 3) n 0 1000).1.mapIdx fun x d =>
     ((x : Rat), some (thousandths (signal x (d.toFloat / 1000 - 0.5)))) := rfl
 
-theorem points_size : points.size = n := by
+theorem points_size (n : Nat) : (points n).size = n := by
   simp [points, RandomSampling.nats_size]
 
-def series : Series Rat Rat := Series.ofUnsorted points
+@[never_extract] def series (n : Nat) : Series Rat Rat := Series.ofUnsorted (points n)
 
-theorem series_eq : series = Series.ofUnsorted points := rfl
+theorem series_eq (n : Nat) : series n = Series.ofUnsorted (points n) := rfl
 
 def frame : Frame := ⟨60, 988, 20, 520, (0, 500000), (-50, 50), none⟩
 
@@ -74,11 +74,11 @@ theorem axes_eq (measure : String → Float × Float) (theme : Option Theme) : a
      compilePixelAxis .right (plot frame) (Axes.styled theme) measure Axes.spec.labelGap (yTicks.map frame.yScale.map) labels] := rfl
 
 /-- The axes, then the series as a line thinned to what its pixel columns show. -/
-def chart (measure : String → Float × Float) (theme : Option Theme := none) : DisplayList :=
+def chart (series : Series Rat Rat) (measure : String → Float × Float) (theme : Option Theme := none) : DisplayList :=
   (axes measure theme).foldl (· ++ ·.display) #[] ++
   compileLine ⟨⟨1, red⟩, Axes.strokeHalfWidth, true, none, .straight⟩ (projection frame) (Segmented.single series)
 
-theorem chart_eq (measure : String → Float × Float) (theme : Option Theme) : chart measure theme =
+theorem chart_eq (series : Series Rat Rat) (measure : String → Float × Float) (theme : Option Theme) : chart series measure theme =
     (axes measure theme).foldl (· ++ ·.display) #[] ++
     compileLine ⟨⟨1, red⟩, Axes.strokeHalfWidth, true, none, .straight⟩ (projection frame) (Segmented.single series) := rfl
 

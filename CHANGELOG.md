@@ -4,6 +4,7 @@
 
 - A benchmark page, `bench/`, draws uPlot's `bench/uPlot.html` chart from its data, with uPlot 1.6.32 beside it at `bench/uplot.html`, and `npm run bench` measures both as uPlot's README does.
 - Page modules import the native modules they use, not all of them through `Browser`.
+- A page runs only its own demo's data at start-up: the large data sets are functions of their size, called by the page that draws them.
 
 ## v0.53.1
 
