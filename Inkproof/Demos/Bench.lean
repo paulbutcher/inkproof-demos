@@ -106,7 +106,14 @@ def axes (p : Prepared) (measure : String → Float × Float) (theme : Option Th
    compilePixelAxis .left (plot f) f.style measure Axes.spec.labelGap (leftTicks.1.map (yScale leftYs).map) leftTicks.2,
    compilePixelAxis .right (plot f) { f.style with grid := none } measure Axes.spec.labelGap (rightTicks.1.map (yScale rightYs).map) rightTicks.2]
 
-def labelTexts (p : Prepared) : Array String :=
+theorem axes_eq (p : Prepared) (measure : String → Float × Float) (theme : Option Theme) : axes p measure theme =
+    let f := { panel p with theme }
+    let yScale (r : Rat × Rat) : Linear Float := ⟨Rat.toFloat r.1, Rat.toFloat r.2, Rat.toFloat f.bottom, Rat.toFloat f.top⟩
+    [f.spacedTimeAxis Axes.numericDates measure,
+     compilePixelAxis .left (plot f) f.style measure Axes.spec.labelGap (leftTicks.1.map (yScale leftYs).map) leftTicks.2,
+     compilePixelAxis .right (plot f) { f.style with grid := none } measure Axes.spec.labelGap (rightTicks.1.map (yScale rightYs).map) rightTicks.2] := rfl
+
+def labelTexts (p : Prepared): Array String :=
   ((panel p).spacedTimeTicks Axes.numericDates).2.1.toArray ++ leftTicks.2.toArray ++ rightTicks.2.toArray
 
 theorem labelTexts_eq (p : Prepared) : labelTexts p =
