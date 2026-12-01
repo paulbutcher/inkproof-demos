@@ -104,6 +104,8 @@ async function playwrightDriver(kind) {
       await context?.close();
       context = await browser.newContext({ viewport, deviceScaleFactor: dpr });
       page = await context.newPage();
+    page.on('crash', () => console.error(`${kind}: page crashed`));
+    page.on('pageerror', e => console.error(`${kind}: page error: ${e.message}`));
       await page.addInitScript(initScript);
       if (kind === 'chromium') {
         cdp = await context.newCDPSession(page);
@@ -217,18 +219,25 @@ const machine = () => {
 };
 
 const results = {};
+let failed = false;
 for (const kind of browsers) {
-  const d = await (kind === 'safari' ? safariDriver() : playwrightDriver(kind));
+  let d;
+  try { d = await (kind === 'safari' ? safariDriver() : playwrightDriver(kind)); } catch (e) { console.error(`${kind}: ${e.message}`); failed = true; continue; }
   const rows = [];
+  try {
   for (const page of pages) {
     const samples = [];
-    for (let i = 0; i < runs; i++) samples.push(await once(d, page));
+    for (let i = 0; i < runs; i++) {
+      console.error(`${kind}: ${page.name}, run ${i + 1}`);
+      samples.push(await once(d, page));
+    }
     const col = k => medianOf(samples.map(s => s[k]));
     rows.push([page.name, col('size'), col('done'), col('load'), col('heap'), col('move'), col('toggle'),
                { gzipKB: col('gzip'), wasmMB: col('wasm'), frameMs: { p50: col('p50'), p95: col('p95') } }]);
   }
   results[kind] = { version: d.version, rows };
-  await d.close();
+  } catch (e) { console.error(`${kind} failed: ${e.message}`); failed = true; }
+  await d.close().catch(() => {});
 }
 server.close();
 
@@ -244,3 +253,4 @@ await mkdir(new URL('./bench-results/', import.meta.url), { recursive: true });
 await writeFile(new URL('./bench-results/results.json', import.meta.url), JSON.stringify({ machine: machine(), browsers: results }, null, '\t'));
 await writeFile(new URL('./bench-results/table.md', import.meta.url), table);
 console.log(`Median of ${runs} runs, device pixel ratio ${dpr}, ${JSON.stringify(machine())}\n${table}`);
+if (failed) process.exitCode = 1;
