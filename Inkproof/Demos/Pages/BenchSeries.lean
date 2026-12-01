@@ -51,7 +51,7 @@ def run (specs : List Spec) (redraws : List (Nat × String)) : IO Unit := do
     win.set "benchPrep" (toJS ((← now) - t0))
     let start ← now
     let drawn ← IO.mkRef (#[] : Array String)
-    let timing ← IO.mkRef (none : Option (String × Float))
+    let timing ← IO.mkRef (#[] : Array (String × Float))
     let times ← IO.mkRef (#[] : Array Float)
     let onDraw ← Function.ofSyncFn fun args => do
       if let some (Data.ref event _) := args[0]? then
@@ -59,20 +59,22 @@ def run (specs : List Spec) (redraws : List (Nat × String)) : IO Unit := do
         if !(← drawn.get).contains src then
           drawn.modify (·.push src)
           if (← drawn.get).size == charts.length then win.set "benchDone" (toJS ((← now) - start))
-        if let some (waiting, since) ← timing.get then
-          if waiting == src then
-            timing.set none
-            times.modify (·.push ((← now) - since))
-            win.set "benchRedraw" (toJS (← times.get))
+        if let some (_, since) := (← timing.get).find? (·.1 == src) then
+          timing.modify (·.filter (·.1 != src))
+          times.modify (·.push ((← now) - since))
+          win.set "benchRedraw" (toJS (← times.get))
       return .undefined
     win.callMethod "addEventListener" #[toJS "inkproof-draw", toJS onDraw] Unit
-    let redraw ← Browser.registerRetainedRedrawing fun src px cache => do
+    let redraw ← registerRetainedRedrawable "inkproof-chart" fun src webPx cache => do
       let some c := charts.find? (·.spec.name == src) | throw (IO.userError s!"no chart {src}")
+      let px := Browser.Pixels.ofWeb webPx
       px.drawing cache (← drawing c px)
     for (ms, src) in redraws do
       let fire ← Function.ofSyncFn fun _ => do
-        timing.set (some (src, ← now))
-        redraw src
+        let since ← now
+        timing.modify (·.push (src, since))
+        let el ← (← win.get "document" Value).callMethod "querySelector" #[toJS s!"inkproof-chart[src=\"{src}\"]"] Value
+        redraw el
         return .undefined
       win.callMethod "setTimeout" #[toJS fire, toJS ms] Unit
   catch e => log .warn s!"the benchmark page failed: {e}" [])

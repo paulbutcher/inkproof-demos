@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.56.1
+
+- Uses inkproof-web v0.38.1's `Redraw` for the benchmark's `setData` redraws, in place of the page's own bookkeeping of hidden series and buffers.
+
 ## v0.56.0
 
 - The benchmark data generator states what `BenchSeries.levels` and `Spec.samples` compute.
