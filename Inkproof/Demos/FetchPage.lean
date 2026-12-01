@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Lasm.JS
 import Inkproof.Web.Host.Chart
-import Inkproof.Web.Host.SceneCache
+import Inkproof.Web.Host.Retained
 import Inkproof.Web.Host.Tiles
 import Inkproof.Demos.Linked
 import Inkproof.Demos.Browser
@@ -27,7 +27,7 @@ private def fetchFor (view : View Float) : Async (Option Zoom.Chart) := do
 
 /-- Draw the `zoom-fetch` chart from data fetched for the range it shows, and fetch again whenever the pointer or keys change the range. -/
 def mount : IO Unit := do
-  let cache ← Browser.Retention.new
+  let cache ← Host.Retention.new
   let current ← IO.mkRef (Linked.fetched #[])
   let latest ← IO.mkRef 0
   let off ← IO.mkRef #[false]
