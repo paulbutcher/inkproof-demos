@@ -188,6 +188,24 @@ private def benchTest : Except String Unit := do
   let layers (d : DisplayList) := d.toList.map (·.layer) |>.filter (· ≥ 1)
   check (layers all == [1, 2, 3] && layers hidden == [1, 3]) "a series the legend hid is not drawn, and the others are"
 
+private def benchSeriesTest : Except String Unit := do
+  let small : BenchSeries.Spec := { BenchSeries.fifty with points := 1200, count := 3 }
+  let data := (Array.range small.count).map small.samples
+  check (data.all (·.size == 1200)) "every series has every sample"
+  check (data == (Array.range small.count).map small.samples) "the same seed gives the same data"
+  check (data[0]! != data[1]!) "series differ"
+  check (data.all fun v => v[0]! > v[1]! + 500) "the first sample is a spike"
+  check (data[1]!.foldl max 0 > data[0]!.foldl max 0 + 100) "each series lies above the last by the shift"
+  let exts := small.extents data 100
+  let (lo, hi) := BenchSeries.span exts
+  check (lo == data.foldl (fun m v => v.foldl min m) (data[0]![0]!) && hi == data.foldl (fun m v => v.foldl max m) (data[0]![0]!)) "the span is the lowest and highest sample"
+  let f := small.panel (lo, hi)
+  check (f.ys.1 * 100 ≤ lo && hi ≤ f.ys.2 * 100) "the y range covers the data"
+  let cols := small.columnsFor 2
+  check (cols == 3680) "a column for each device pixel of the plot"
+  let parts := small.parts f 100 exts
+  check (parts.size == 3 && parts.all (!·.isEmpty)) "a part for each series, each drawn"
+
 private def axisControlTest : Except String Unit := do
   let measure := fun (t : String) => (7.0 * t.length.toFloat, 14.0)
   let series := AxisControl.series AxisControl.n
@@ -527,4 +545,4 @@ private def parityTest : Except String Unit := do
     check (!strokes.isEmpty && strokes.all fun (hw, _) => hw == 1 / 2) s!"{name}: the series is one pixel wide, uPlot's default"
 
 def main (args : List String) : IO UInt32 :=
-  runTests [⟨"area fill", areaFillTest⟩, ⟨"area fill axes", axesTest⟩, ⟨"log scales", logScalesTest⟩, ⟨"log scales 2", logScales2Test⟩, ⟨"axis control", axisControlTest⟩, ⟨"time series pages", linesTest⟩, ⟨"million", millionTest⟩, ⟨"server events", serverEventsTest⟩, ⟨"benchmark data", benchTest⟩, ⟨"gallery B", galleryBTest⟩, ⟨"bars", barsTest⟩, ⟨"latency histogram", latencyTest⟩, ⟨"heatmaps", heatmapTest⟩, ⟨"zoom", zoomTest⟩, ⟨"linked", linkedTest⟩, ⟨"candlestick", candlesTest⟩, ⟨"box and whisker", boxesTest⟩, ⟨"timeline", timelineTest⟩, ⟨"annotations", annotationsTest⟩, ⟨"stacked series", stackedTest⟩, ⟨"stacked strokes", stackedStrokeTest⟩, ⟨"line paths", linePathsTest⟩, ⟨"gradients", gradientsTest⟩, ⟨"gradient rings", gradientRingsTest⟩, ⟨"calendar time", calendarTimeTest⟩, ⟨"arcsinh scales", arcsinhTest⟩, ⟨"custom scales", customScalesTest⟩, ⟨"parity with uPlot", parityTest⟩, ⟨"hover", hoverTest⟩, ⟨"dark theme", darkThemeTest⟩, platformTest (args.contains "--expect-wasm")]
+  runTests [⟨"area fill", areaFillTest⟩, ⟨"area fill axes", axesTest⟩, ⟨"log scales", logScalesTest⟩, ⟨"log scales 2", logScales2Test⟩, ⟨"axis control", axisControlTest⟩, ⟨"time series pages", linesTest⟩, ⟨"million", millionTest⟩, ⟨"server events", serverEventsTest⟩, ⟨"benchmark data", benchTest⟩, ⟨"benchmark series", benchSeriesTest⟩, ⟨"gallery B", galleryBTest⟩, ⟨"bars", barsTest⟩, ⟨"latency histogram", latencyTest⟩, ⟨"heatmaps", heatmapTest⟩, ⟨"zoom", zoomTest⟩, ⟨"linked", linkedTest⟩, ⟨"candlestick", candlesTest⟩, ⟨"box and whisker", boxesTest⟩, ⟨"timeline", timelineTest⟩, ⟨"annotations", annotationsTest⟩, ⟨"stacked series", stackedTest⟩, ⟨"stacked strokes", stackedStrokeTest⟩, ⟨"line paths", linePathsTest⟩, ⟨"gradients", gradientsTest⟩, ⟨"gradient rings", gradientRingsTest⟩, ⟨"calendar time", calendarTimeTest⟩, ⟨"arcsinh scales", arcsinhTest⟩, ⟨"custom scales", customScalesTest⟩, ⟨"parity with uPlot", parityTest⟩, ⟨"hover", hoverTest⟩, ⟨"dark theme", darkThemeTest⟩, platformTest (args.contains "--expect-wasm")]
