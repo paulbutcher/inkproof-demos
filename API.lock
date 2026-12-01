@@ -252,6 +252,7 @@ def Inkproof.Demos.BenchSeries.onePoints : Inkproof.Demos.BenchSeries.Spec
 def Inkproof.Demos.BenchSeries.projection : Inkproof.Demos.Frame → Nat → Inkproof.Scene.Projection Nat Int
 theorem Inkproof.Demos.BenchSeries.projection_x : ∀ (f : Inkproof.Demos.Frame) (cols c : Nat), (Inkproof.Demos.BenchSeries.projection f cols).x c = { domainStart := 0, domainEnd := ↑cols, rangeStart := f.left, rangeEnd := f.right }.map ↑c
 theorem Inkproof.Demos.BenchSeries.projection_y : ∀ (f : Inkproof.Demos.Frame) (cols : Nat) (v : Int), (Inkproof.Demos.BenchSeries.projection f cols).y v = { domainStart := f.ys.fst, domainEnd := f.ys.snd, rangeStart := f.bottom, rangeEnd := f.top }.map (↑v / 100)
+def Inkproof.Demos.BenchSeries.series600 : Inkproof.Demos.BenchSeries.Spec
 def Inkproof.Demos.BenchSeries.span : Array (Array Inkproof.Demos.Reduce.Extent) → Int × Int
 theorem Inkproof.Demos.BenchSeries.span_eq : ∀ (exts : Array (Array Inkproof.Demos.Reduce.Extent)), Inkproof.Demos.BenchSeries.span exts = have es := exts.flatten; have lows := Array.filterMap (fun x => x.fst.get) es; have highs := Array.filterMap (fun x => x.snd.get) es; (Array.foldl Min.min (lows.getD 0 0) lows, Array.foldl Max.max (highs.getD 0 0) highs)
 def Inkproof.Demos.BenchSeries.spikeEvery : Nat
