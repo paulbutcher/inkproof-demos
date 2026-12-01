@@ -30,7 +30,7 @@ script test do
   let app := __dir__ / ".." / "app"
   for dir in #[__dir__ / "..", app] do
     let install ← IO.Process.spawn
-      { cmd := "npm", args := #["ci", "--no-fund", "--no-audit"], cwd := dir }
+      { cmd := "npm", args := #["ci", "--no-fund", "--no-audit", "--fetch-retries=5", "--fetch-retry-mintimeout=5000"], cwd := dir }
     let code ← install.wait
     if code != 0 then return code
   let data ← IO.Process.spawn { cmd := "lake", args := #["exe", "demo-data"], cwd := __dir__ / ".." }
