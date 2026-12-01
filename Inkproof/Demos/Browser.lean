@@ -192,8 +192,8 @@ theorem Pixels.retain_eq (p : Pixels) (d : Drawing) : p.retain d =
 def Pixels.drawRetained (p : Pixels) (cache : Retention) (d : Drawing) (retained : Array (Array Gpu.Layer)) (off : Array Bool) : IO Scene := do
   let shown (j : Nat) := j == 0 || !(d.parts[j - 1]?.elim false (·.hidden off))
   let pick (keep : Bool) := retained.toList.flatMap fun pieces => (pieces.toList.zipIdx.filter fun (_, j) => shown j == keep).map (·.1)
-  let bytes ← cache.build fun old first => pure (Gpu.strokeLayersBytes old first p.backing.1 p.backing.2 (pick true) (pick false) p.background)
-  pure { commands := bytes, labels := d.labels, access := d.access off }
+  let segments ← cache.build fun old first => pure (Gpu.strokeLayersSegments old first p.backing.1 p.backing.2 (pick true) (pick false) p.background)
+  pure { commands := .empty, segments := segments.toArray, labels := d.labels, access := d.access off }
 
 /-- The scene of a chart drawn once for each size of its canvas, and again for each set of hidden series without making or tessellating anything again. -/
 def Pixels.drawing (p : Pixels) (cache : Retention) (d : Drawing) : IO (Array Bool → IO Scene) := do
