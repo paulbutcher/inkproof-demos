@@ -47,6 +47,8 @@ theorem wave_eq (i : Nat) : wave i = Int.ofNat (200 * Float.sin (Float.ofNat i /
 /-- `n` draws in `0..hi`, hundredths of a unit. -/
 def levels (seed n hi : Nat) : Array Nat := (RandomSampling.nats (mkStdGen seed) n 0 hi).1
 
+theorem levels_eq (seed n hi : Nat) : levels seed n hi = (RandomSampling.nats (mkStdGen seed) n 0 hi).1 := rfl
+
 theorem levels_size (seed n hi : Nat) : (levels seed n hi).size = n := RandomSampling.nats_size _ _ _ _
 
 def Spec.seedOf (s : Spec) (j k : Nat) : Nat := (s.seed * 100003 + j) * 8 + k
@@ -62,6 +64,15 @@ def Spec.samples (s : Spec) (j : Nat) : Array Int :=
   (Array.range s.points).map fun i =>
     Int.ofNat (s.shift * j) + wave i + Int.ofNat (a.getD (i / 100) 0 + b.getD (i / 1000) 0 + c.getD (i / 10000) 0 + noise.getD i 0) +
       (if i % spikeEvery == 0 then spikeSize else 0)
+
+theorem Spec.samples_eq (s : Spec) (j : Nat) : s.samples j =
+    (Array.range s.points).map fun i =>
+      Int.ofNat (s.shift * j) + wave i +
+        Int.ofNat ((levels (s.seedOf j 0) (s.points / 100 + 1) 200).getD (i / 100) 0 +
+          (levels (s.seedOf j 1) (s.points / 1000 + 1) 200).getD (i / 1000) 0 +
+          (levels (s.seedOf j 2) (s.points / 10000 + 1) 200).getD (i / 10000) 0 +
+          (levels (s.seedOf j 3) s.points 99).getD i 0) +
+        (if i % spikeEvery == 0 then spikeSize else 0) := rfl
 
 theorem Spec.samples_size (s : Spec) (j : Nat) : (s.samples j).size = s.points := by
   simp [Spec.samples]
