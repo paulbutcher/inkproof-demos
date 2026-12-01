@@ -236,6 +236,7 @@ def Inkproof.Demos.BenchSeries.Spec.parts : Inkproof.Demos.BenchSeries.Spec → 
 theorem Inkproof.Demos.BenchSeries.Spec.parts_eq : ∀ (s : Inkproof.Demos.BenchSeries.Spec) (f : Inkproof.Demos.Frame) (cols : Nat) (exts : Array (Array Inkproof.Demos.Reduce.Extent)), s.parts f cols exts = Array.map (fun x => match x with | (e, j) => Inkproof.Scene.compileEnvelopeOfExtents { layer := 1, color := Inkproof.Scene.Shading.flat (s.color j) } (Inkproof.Demos.BenchSeries.projection f cols) e) exts.zipIdx
 field Inkproof.Demos.BenchSeries.Spec.points : Inkproof.Demos.BenchSeries.Spec → Nat
 def Inkproof.Demos.BenchSeries.Spec.samples : Inkproof.Demos.BenchSeries.Spec → Nat → Array Int
+theorem Inkproof.Demos.BenchSeries.Spec.samples_eq : ∀ (s : Inkproof.Demos.BenchSeries.Spec) (j : Nat), s.samples j = Array.map (fun i => Int.ofNat (s.shift * j) + Inkproof.Demos.BenchSeries.wave i + Int.ofNat ((Inkproof.Demos.BenchSeries.levels (s.seedOf j 0) (s.points / 100 + 1) 200).getD (i / 100) 0 + (Inkproof.Demos.BenchSeries.levels (s.seedOf j 1) (s.points / 1000 + 1) 200).getD (i / 1000) 0 + (Inkproof.Demos.BenchSeries.levels (s.seedOf j 2) (s.points / 10000 + 1) 200).getD (i / 10000) 0 + (Inkproof.Demos.BenchSeries.levels (s.seedOf j 3) s.points 99).getD i 0) + if (i % Inkproof.Demos.BenchSeries.spikeEvery == 0) = Bool.true then Inkproof.Demos.BenchSeries.spikeSize else 0) (Array.range s.points)
 theorem Inkproof.Demos.BenchSeries.Spec.samples_size : ∀ (s : Inkproof.Demos.BenchSeries.Spec) (j : Nat), (s.samples j).size = s.points
 field Inkproof.Demos.BenchSeries.Spec.seed : Inkproof.Demos.BenchSeries.Spec → Nat
 def Inkproof.Demos.BenchSeries.Spec.seedOf : Inkproof.Demos.BenchSeries.Spec → Nat → Nat → Nat
@@ -245,6 +246,7 @@ field Inkproof.Demos.BenchSeries.Spec.title : Inkproof.Demos.BenchSeries.Spec �
 field Inkproof.Demos.BenchSeries.Spec.width : Inkproof.Demos.BenchSeries.Spec → Nat
 def Inkproof.Demos.BenchSeries.fifty : Inkproof.Demos.BenchSeries.Spec
 def Inkproof.Demos.BenchSeries.levels : Nat → Nat → Nat → Array Nat
+theorem Inkproof.Demos.BenchSeries.levels_eq : ∀ (seed n hi : Nat), Inkproof.Demos.BenchSeries.levels seed n hi = (RandomSampling.nats (mkStdGen seed) n 0 hi).fst
 theorem Inkproof.Demos.BenchSeries.levels_size : ∀ (seed n hi : Nat), (Inkproof.Demos.BenchSeries.levels seed n hi).size = n
 def Inkproof.Demos.BenchSeries.onePoints : Inkproof.Demos.BenchSeries.Spec
 def Inkproof.Demos.BenchSeries.projection : Inkproof.Demos.Frame → Nat → Inkproof.Scene.Projection Nat Int
