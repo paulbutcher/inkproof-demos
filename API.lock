@@ -219,6 +219,43 @@ def Inkproof.Demos.Bench.round2 : Float → Float
 theorem Inkproof.Demos.Bench.round2_eq : ∀ (v : Float), Inkproof.Demos.Bench.round2 v = (v * 100).round / 100
 def Inkproof.Demos.Bench.round3 : Float → Float
 theorem Inkproof.Demos.Bench.round3_eq : ∀ (v : Float), Inkproof.Demos.Bench.round3 v = (v * 1000).round / 1000
+structure Inkproof.Demos.BenchSeries.Spec : Type
+def Inkproof.Demos.BenchSeries.Spec.color : Inkproof.Demos.BenchSeries.Spec → Nat → Inkproof.Scene.Color
+theorem Inkproof.Demos.BenchSeries.Spec.color_eq : ∀ (s : Inkproof.Demos.BenchSeries.Spec) (j : Nat), s.color j = have rgb := Inkproof.Demos.BenchSeries.levels (s.seedOf j 4) 3 255; { r := (rgb.getD 0 0).toUInt8, g := (rgb.getD 1 0).toUInt8, b := (rgb.getD 2 0).toUInt8, a := 255 }
+def Inkproof.Demos.BenchSeries.Spec.columnsFor : Inkproof.Demos.BenchSeries.Spec → Rat → Nat
+theorem Inkproof.Demos.BenchSeries.Spec.columnsFor_eq : ∀ (s : Inkproof.Demos.BenchSeries.Spec) (ratio : Rat), s.columnsFor ratio = (↑(s.width - 80) * ratio).ceil.toNat
+field Inkproof.Demos.BenchSeries.Spec.count : Inkproof.Demos.BenchSeries.Spec → Nat
+def Inkproof.Demos.BenchSeries.Spec.extents : Inkproof.Demos.BenchSeries.Spec → Array (Array Int) → Nat → Array (Array Inkproof.Demos.Reduce.Extent)
+theorem Inkproof.Demos.BenchSeries.Spec.extents_eq : ∀ (s : Inkproof.Demos.BenchSeries.Spec) (data : Array (Array Int)) (cols : Nat), s.extents data cols = Array.map (fun v => Inkproof.Demos.Reduce.columnExtents (Inkproof.Demos.Reduce.pyramid v) s.points cols) data
+field Inkproof.Demos.BenchSeries.Spec.height : Inkproof.Demos.BenchSeries.Spec → Nat
+constructor Inkproof.Demos.BenchSeries.Spec.mk : String → String → Nat → Nat → Nat → Nat → Nat → Nat → Inkproof.Demos.BenchSeries.Spec
+field Inkproof.Demos.BenchSeries.Spec.name : Inkproof.Demos.BenchSeries.Spec → String
+def Inkproof.Demos.BenchSeries.Spec.panel : Inkproof.Demos.BenchSeries.Spec → Int × Int → Inkproof.Demos.Frame
+theorem Inkproof.Demos.BenchSeries.Spec.panel_eq : ∀ (s : Inkproof.Demos.BenchSeries.Spec) (sp : Int × Int), s.panel sp = { left := 60, right := ↑s.width - 20, top := 36, bottom := ↑s.height - 40, xs := (0, ↑s.points), ys := (↑(↑sp.fst / 100).floor, ↑(↑sp.snd / 100).ceil) }
+def Inkproof.Demos.BenchSeries.Spec.parts : Inkproof.Demos.BenchSeries.Spec → Inkproof.Demos.Frame → Nat → Array (Array Inkproof.Demos.Reduce.Extent) → Array Inkproof.Scene.DisplayList
+theorem Inkproof.Demos.BenchSeries.Spec.parts_eq : ∀ (s : Inkproof.Demos.BenchSeries.Spec) (f : Inkproof.Demos.Frame) (cols : Nat) (exts : Array (Array Inkproof.Demos.Reduce.Extent)), s.parts f cols exts = Array.map (fun x => match x with | (e, j) => Inkproof.Scene.compileEnvelopeOfExtents { layer := 1, color := Inkproof.Scene.Shading.flat (s.color j) } (Inkproof.Demos.BenchSeries.projection f cols) e) exts.zipIdx
+field Inkproof.Demos.BenchSeries.Spec.points : Inkproof.Demos.BenchSeries.Spec → Nat
+def Inkproof.Demos.BenchSeries.Spec.samples : Inkproof.Demos.BenchSeries.Spec → Nat → Array Int
+theorem Inkproof.Demos.BenchSeries.Spec.samples_size : ∀ (s : Inkproof.Demos.BenchSeries.Spec) (j : Nat), (s.samples j).size = s.points
+field Inkproof.Demos.BenchSeries.Spec.seed : Inkproof.Demos.BenchSeries.Spec → Nat
+def Inkproof.Demos.BenchSeries.Spec.seedOf : Inkproof.Demos.BenchSeries.Spec → Nat → Nat → Nat
+theorem Inkproof.Demos.BenchSeries.Spec.seedOf_eq : ∀ (s : Inkproof.Demos.BenchSeries.Spec) (j k : Nat), s.seedOf j k = (s.seed * 100003 + j) * 8 + k
+field Inkproof.Demos.BenchSeries.Spec.shift : Inkproof.Demos.BenchSeries.Spec → Nat
+field Inkproof.Demos.BenchSeries.Spec.title : Inkproof.Demos.BenchSeries.Spec → String
+field Inkproof.Demos.BenchSeries.Spec.width : Inkproof.Demos.BenchSeries.Spec → Nat
+def Inkproof.Demos.BenchSeries.fifty : Inkproof.Demos.BenchSeries.Spec
+def Inkproof.Demos.BenchSeries.levels : Nat → Nat → Nat → Array Nat
+theorem Inkproof.Demos.BenchSeries.levels_size : ∀ (seed n hi : Nat), (Inkproof.Demos.BenchSeries.levels seed n hi).size = n
+def Inkproof.Demos.BenchSeries.onePoints : Inkproof.Demos.BenchSeries.Spec
+def Inkproof.Demos.BenchSeries.projection : Inkproof.Demos.Frame → Nat → Inkproof.Scene.Projection Nat Int
+theorem Inkproof.Demos.BenchSeries.projection_x : ∀ (f : Inkproof.Demos.Frame) (cols c : Nat), (Inkproof.Demos.BenchSeries.projection f cols).x c = { domainStart := 0, domainEnd := ↑cols, rangeStart := f.left, rangeEnd := f.right }.map ↑c
+theorem Inkproof.Demos.BenchSeries.projection_y : ∀ (f : Inkproof.Demos.Frame) (cols : Nat) (v : Int), (Inkproof.Demos.BenchSeries.projection f cols).y v = { domainStart := f.ys.fst, domainEnd := f.ys.snd, rangeStart := f.bottom, rangeEnd := f.top }.map (↑v / 100)
+def Inkproof.Demos.BenchSeries.span : Array (Array Inkproof.Demos.Reduce.Extent) → Int × Int
+theorem Inkproof.Demos.BenchSeries.span_eq : ∀ (exts : Array (Array Inkproof.Demos.Reduce.Extent)), Inkproof.Demos.BenchSeries.span exts = have es := exts.flatten; have lows := Array.filterMap (fun x => x.fst.get) es; have highs := Array.filterMap (fun x => x.snd.get) es; (Array.foldl Min.min (lows.getD 0 0) lows, Array.foldl Max.max (highs.getD 0 0) highs)
+def Inkproof.Demos.BenchSeries.spikeEvery : Nat
+def Inkproof.Demos.BenchSeries.spikeSize : Int
+def Inkproof.Demos.BenchSeries.wave : Nat → Int
+theorem Inkproof.Demos.BenchSeries.wave_eq : ∀ (i : Nat), Inkproof.Demos.BenchSeries.wave i = Int.ofNat (200 * (Float.ofNat i / 100).sin + 200).round.toUInt64.toNat - 200
 def Inkproof.Demos.BoxSource.benchmarks : Array (String × Array (Array Nat))
 def Inkproof.Demos.BoxSource.frameworks : Array String
 structure Inkproof.Demos.Boxes.Box : Type
