@@ -21,10 +21,12 @@ lean_exe tests where
 
 @[test_driver]
 script test do
-  let driver ← IO.Process.spawn
-    { cmd := "lake", args := #["exe", "inkproof-test-driver"], cwd := __dir__ }
-  let code ← driver.wait
-  if code != 0 then return code
+  let gpu := (← IO.getEnv "GUILD_GPU") == some "1"
+  if !gpu then
+    let driver ← IO.Process.spawn
+      { cmd := "lake", args := #["exe", "inkproof-test-driver"], cwd := __dir__ }
+    let code ← driver.wait
+    if code != 0 then return code
   let app := __dir__ / ".." / "app"
   for dir in #[__dir__ / "..", app] do
     let install ← IO.Process.spawn
@@ -34,12 +36,15 @@ script test do
   let data ← IO.Process.spawn { cmd := "lake", args := #["exe", "demo-data"], cwd := __dir__ / ".." }
   let code ← data.wait
   if code != 0 then return code
-  for (name, cmd, args) in #[("build", "npx", #["vite", "build"]), ("browser", "node", #["--test", "browser.test.mjs"])] do
+  -- The GPU suite is the benchmark alone: the other browser tests don't depend on the GPU.
+  let steps := #[("build", "npx", #["vite", "build"])] ++
+    (if gpu then #[] else #[("browser", "node", #["--test", "browser.test.mjs"])])
+  for (name, cmd, args) in steps do
     IO.println s!"== {name}"
     let child ← IO.Process.spawn { cmd, args, cwd := app, env := #[("LASM_EDITOR", some "0")] }
     let code ← child.wait
     if code != 0 then return code
-  if (← IO.getEnv "GUILD_BROWSERS").isSome then
+  if gpu || (← IO.getEnv "GUILD_BROWSERS").isSome then
     IO.println "== bench"
     let child ← IO.Process.spawn { cmd := "node", args := #["bench.mjs"], cwd := app }
     let code ← child.wait
