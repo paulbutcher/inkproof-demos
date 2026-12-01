@@ -33,7 +33,7 @@ def run : IO Unit :=
   Browser.registerPixels fun _ px => do
     let numbers := (List.range 12).map (fun (i : Nat) => toString (i * 100000)) ++ (List.range 15).map (fun (i : Nat) => toString ((i : Int) * 100 - 300))
     let measure ← measurer Browser.font numbers.toArray
-    let exts := Million.columnExtents Million.pyramid
+    let exts := Million.columnExtents (Million.pyramid Million.total)
     let shown := Million.shownCount Million.naiveShown
     let kept := Million.shownCount (Million.inkproofShown exts)
     let n := Million.spikes.size

@@ -152,7 +152,7 @@ private def logScalesTest : Except String Unit := do
     check (labels.any (· == "3am") && labels.any (· == "12pm")) s!"{spec.name}: hourly ticks read on a 12-hour clock"
 
 private def millionTest : Except String Unit := do
-  let exts := Million.columnExtents Million.pyramid
+  let exts := Million.columnExtents (Million.pyramid Million.total)
   check (exts.size == Million.columns) "one extent per column"
   check (Million.shownCount (Million.inkproofShown exts) == Million.spikes.size) "Inkproof shows every spike"
   check (Million.shownCount Million.naiveShown < Million.spikes.size) "naive decimation loses a spike"
@@ -190,8 +190,9 @@ private def benchTest : Except String Unit := do
 
 private def axisControlTest : Except String Unit := do
   let measure := fun (t : String) => (7.0 * t.length.toFloat, 14.0)
-  check (AxisControl.series.xs.size == AxisControl.n) "the series has every point"
-  check (AxisControl.series.values.all fun v => v.all fun y => -50 ≤ y && y ≤ 50) "the series stays within the fixed y range"
+  let series := AxisControl.series AxisControl.n
+  check (series.xs.size == AxisControl.n) "the series has every point"
+  check (series.values.all fun v => v.all fun y => -50 ≤ y && y ≤ 50) "the series stays within the fixed y range"
   let [_, right] := AxisControl.axes measure | throw "expected two axes"
   check (!right.labels.isEmpty) "the right axis keeps labels"
   check (right.labels.all fun l => l.anchor.x ≥ AxisControl.frame.right) "the right axis labels lie right of the plot"
@@ -278,27 +279,30 @@ private def barsTest : Except String Unit := do
   check (bench.lineDisplay.size > 0 && (MultiBars.benchmark 1 true).lineDisplay.size == bench.lineDisplay.size) "the random line is drawn in both layouts"
 
 private def latencyTest : Except String Unit := do
-  check (LatencyHistogram.counts.foldl (· + ·) 0 == LatencyHistogram.samples.size) "every latency is counted in a bucket"
-  check (LatencyHistogram.columns.size == 100 && LatencyHistogram.columns.all fun c => 200 ≤ c.size && c.size ≤ 500) "each column holds 200 to 500 latencies"
-  check (LatencyHistogram.samples.all (LatencyHistogram.floor ≤ ·)) "no latency falls below the floor"
-  check (LatencyHistogram.counts.foldl max 0 > 0) "the histogram is not empty"
+  let columns := LatencyHistogram.columns 100
+  let samples := LatencyHistogram.samples 100
+  check ((LatencyHistogram.counts samples).foldl (· + ·) 0 == samples.size) "every latency is counted in a bucket"
+  check (columns.size == 100 && columns.all fun c => 200 ≤ c.size && c.size ≤ 500) "each column holds 200 to 500 latencies"
+  check (samples.all (LatencyHistogram.floor ≤ ·)) "no latency falls below the floor"
+  check ((LatencyHistogram.counts samples).foldl max 0 > 0) "the histogram is not empty"
   for (size, offset) in [(1, 0), (7, 3), (25, 25), (13, 11)] do
-    check ((LatencyHistogram.counts size offset).foldl (· + ·) 0 == LatencyHistogram.samples.size) s!"every latency is counted with buckets {size} wide from {offset}"
-    check ((LatencyHistogram.span size offset).1 ≤ LatencyHistogram.samples.foldl min 1000000 && (LatencyHistogram.span size offset).1 % size == offset % size) s!"the buckets of width {size} start on the offset {offset}"
+    check ((LatencyHistogram.counts samples size offset).foldl (· + ·) 0 == samples.size) s!"every latency is counted with buckets {size} wide from {offset}"
+    check ((LatencyHistogram.span samples size offset).1 ≤ samples.foldl min 1000000 && (LatencyHistogram.span samples size offset).1 % size == offset % size) s!"the buckets of width {size} start on the offset {offset}"
 
 private def heatmapTest : Except String Unit := do
   let measure := fun (t : String) => (7.0 * t.length.toFloat, 14.0)
   check ((Scatter.clouds 1).size == 4 && (Scatter.clouds 1).all (·.points.size == 10000)) "four clouds of ten thousand points"
   check ((Scatter.scatterChart 1 (Scatter.scatterFrame 1) #[] measure).size > 40000) "every scatter point is drawn"
-  check (LatencyHeatmap.columns.all fun c => 200 ≤ c.size && c.size ≤ 500 && c.all (50 ≤ ·)) "each column holds 200 to 500 latencies of at least 5 ms"
-  let total := LatencyHeatmap.bucketCells.foldl (fun n c => n + (c.value.map (·.1)).getD 0) 0
-  check (total == LatencyHeatmap.columns.foldl (· + ·.size) 0) "every latency is counted in a bucket"
-  check (LatencyHeatmap.bucketCells.all fun c => match c.value with | some (n, most) => 0 < n && n ≤ most | none => false) "a bucket's count never exceeds its column's largest"
-  let (secs, _, _) := LatencyHeatmap.chart.frame.spacedTimeTicks Axes.twelveHour
+  let columns := LatencyHeatmap.columns 100
+  check (columns.all fun c => 200 ≤ c.size && c.size ≤ 500 && c.all (50 ≤ ·)) "each column holds 200 to 500 latencies of at least 5 ms"
+  let total := (LatencyHeatmap.bucketCells (LatencyHeatmap.chart columns) columns).foldl (fun n c => n + (c.value.map (·.1)).getD 0) 0
+  check (total == columns.foldl (· + ·.size) 0) "every latency is counted in a bucket"
+  check ((LatencyHeatmap.bucketCells (LatencyHeatmap.chart columns) columns).all fun c => match c.value with | some (n, most) => 0 < n && n ≤ most | none => false) "a bucket's count never exceeds its column's largest"
+  let (secs, _, _) := (LatencyHeatmap.chart columns).frame.spacedTimeTicks Axes.twelveHour
   check (secs.length ≥ 15 && (secs.zip (secs.drop 1)).all fun (a, b) => b - a == 5) "the time axis is ticked every five seconds, as the original"
-  check (LatencyHeatmap.sampleCells.size == LatencyHeatmap.columns.foldl (· + ·.size) 0) "a cell for every latency"
-  check (HeatmapCells.counts.foldl (· + ·) 0 == HeatmapCells.samples) "every sample falls in a cell"
-  check (HeatmapCells.cells.size > 0) "the heatmap is not empty"
+  check ((LatencyHeatmap.sampleCells (LatencyHeatmap.chart columns) columns).size == columns.foldl (· + ·.size) 0) "a cell for every latency"
+  check ((HeatmapCells.counts (HeatmapCells.latencies HeatmapCells.samples)).foldl (· + ·) 0 == HeatmapCells.samples) "every sample falls in a cell"
+  check ((HeatmapCells.cells (HeatmapCells.latencies HeatmapCells.samples)).size > 0) "the heatmap is not empty"
 
 private def zoomTest : Except String Unit := do
   let measure := fun (t : String) => (7.0 * t.length.toFloat, 14.0)
@@ -515,7 +519,7 @@ private def parityTest : Except String Unit := do
   check (!axes.isEmpty && axes.all fun (hw, c) => hw == 1 && faint c) "an axis draws only faint ticks and gridlines, each two pixels wide, and no axis line"
   let ticks := (Axes.linearLabels 0 100).length
   check (axes.length == 4 * ticks) "each tick of each axis has a tick mark and a gridline, and nothing else is drawn"
-  for (name, d) in [("axis control", AxisControl.chart measure),
+  for (name, d) in [("axis control", AxisControl.chart (AxisControl.series 1000) measure),
       ("log scales 2", (LogScales2.specs.head?.map (·.chart #[] measure)).getD #[]),
       ("points", (Points.multiParts Points.multi.frame).foldl (· ++ ·) #[]),
       ("points, single", (Points.singleParts true Points.single.frame).foldl (· ++ ·) #[])] do
