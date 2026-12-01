@@ -1,8 +1,9 @@
 # Changelog
 
-## v0.54.1
+## v0.55.0
 
 - A benchmark page, `bench/10m/`, draws uPlot's 10M-point page (one series of 2,000,000 points and 50 of 40,000) with uPlot 1.6.32 beside it, and `npm run bench` reports the data preparation and `setData` redraw times of both.
+- Uses inkproof-gpu v0.26.2, which draws 150 series of 1920 columns without running out of WebAssembly memory.
 
 ## v0.54.0
 

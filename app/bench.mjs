@@ -37,8 +37,9 @@ const server = createServer(async (req, res) => {
   let path = normalize(join(root, url.slice(prefix.length)));
   if (!path.startsWith(root)) { res.writeHead(404).end(); return; }
   if (url.endsWith('/')) path = join(path, 'index.html');
-  try { res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' }).end(await readFile(path)); }
-  catch { res.writeHead(404).end(); }
+  let body;
+  try { body = await readFile(path); } catch { res.writeHead(404).end(); return; }
+  res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' }).end(body);
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}${prefix}`;
