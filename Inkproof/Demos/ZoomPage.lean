@@ -7,7 +7,7 @@ import Inkproof.Web.Access
 import Inkproof.Web.Focus
 import Inkproof.Web.Series
 import Inkproof.Web.Host.Chart
-import Inkproof.Web.Host.SceneCache
+import Inkproof.Web.Host.Retained
 import Inkproof.Web.Host.Measure
 import Inkproof.Demos.Browser
 import Inkproof.Demos.Zoom
@@ -23,7 +23,7 @@ def fixed (full : Zoom.Chart) : Zoom.Chart := { full with bounds := some full.ra
 def retain (full : Zoom.Chart) (px : Browser.Pixels) : Array Gpu.Layer := (fixed full).retain px.ratio
 
 /-- The scene of `full` under `v` with the lines in `off` hidden and line `i` at opacity `alphas[i]`, drawn from `layers` retained by `retain full px` and the buffers and draws `cache` keeps on the GPU. -/
-def sceneOf (full : Zoom.Chart) (name : String) (cache : Browser.Retention) (px : Browser.Pixels) (layers : Array Gpu.Layer)
+def sceneOf (full : Zoom.Chart) (name : String) (cache : Retention) (px : Browser.Pixels) (layers : Array Gpu.Layer)
     (off : Array Bool) (v : View Float) (alphas : Array Float := #[]) : IO Scene := do
   let layers := if alphas.any (· < 1) then retain (full.dimmed alphas) px else layers
   let c := fixed full
@@ -40,7 +40,7 @@ def sceneOf (full : Zoom.Chart) (name : String) (cache : Browser.Retention) (px 
 
 /-- Draw each named chart, and draw it again under the range the pointer or keys move it to. -/
 def mount (charts : List (String × Zoom.Chart)) : IO Unit := do
-  let caches ← charts.mapM fun (name, c) => do pure (name, c, ← Browser.Retention.new, ← IO.mkRef (View.home c.config), ← IO.mkRef (Array.replicate c.lines.length false))
+  let caches ← charts.mapM fun (name, c) => do pure (name, c, ← Host.Retention.new, ← IO.mkRef (View.home c.config), ← IO.mkRef (Array.replicate c.lines.length false))
   let alphas ← IO.mkRef (({} : Std.HashMap String (Array Float)))
   let sizes ← IO.mkRef (({} : Std.HashMap String (Browser.Pixels × Array Gpu.Layer)))
   let find (name : String) := caches.find? (·.1 == name)

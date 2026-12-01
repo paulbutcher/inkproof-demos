@@ -16,7 +16,7 @@ import Inkproof.Demos.Frame
 import Inkproof.Demos.Bars
 import Inkproof.Web.Access
 import Inkproof.Web.Host.Console
-import Inkproof.Web.Host.SceneCache
+import Inkproof.Web.Host.Retained
 import Lasm.JS
 
 namespace Inkproof.Demos.Browser
@@ -98,6 +98,11 @@ structure Pixels where
   /-- The theme the chart's `theme` attribute names, if it has one. -/
   theme : Option Theme := none
 
+/-- The sizes and theme of a canvas as the library reports them. -/
+def Pixels.ofWeb (p : Web.Pixels) : Pixels := ⟨p.css, p.backing, p.theme⟩
+
+theorem Pixels.ofWeb_eq (p : Web.Pixels) : Pixels.ofWeb p = ⟨p.css, p.backing, p.theme⟩ := rfl
+
 /-- The colour the chart is drawn on. -/
 def Pixels.background (p : Pixels) : Color := p.theme.elim Demos.background (·.background)
 
@@ -175,19 +180,6 @@ structure Drawing where
   labels : Array Label
   access : Array Bool → Access
 
-/-- A chart's buffers on the GPU and the draws recorded for the layers in them, kept across frames. -/
-structure Retention where
-  cache : SceneCache
-
-def Retention.new : IO Retention := do pure { cache := ← SceneCache.new }
-
-/-- Forget the buffers, as when the chart's data changed. -/
-def Retention.invalidate (r : Retention) : IO Unit := r.cache.invalidate
-
-/-- Build a frame with `f`, given what the chart holds, and keep what `f` leaves. -/
-def Retention.build {α : Type} (r : Retention) (f : Gpu.Retained → Bool → IO (Gpu.Retained × α)) : IO α :=
-  r.cache.buildRetained f
-
 /-- A drawing's display lists cut into the pieces of each paint layer and tessellated once, in the pixels of `p`: piece `j` of a layer is the base's (`j = 0`) or part `j - 1`'s commands on it. Drawing the pieces layer by layer paints what the concatenated lists paint. -/
 def Pixels.retain (p : Pixels) (d : Drawing) : Array (Array Gpu.Layer) :=
   let lists := #[d.base] ++ d.parts.map (·.display)
@@ -208,46 +200,9 @@ def Pixels.drawing (p : Pixels) (cache : Retention) (d : Drawing) : IO (Array Bo
   let retained := p.retain d
   pure (p.drawRetained cache d retained)
 
-/-- Define the chart element, and draw each chart `build` makes of its `src` for its canvas's size and the series its legend has hidden. The function returned makes a chart's scene again, as when its data changed, and gives it to the element. A click on a legend entry hides or shows a series by calling what `build` returned again, and only a change of size calls `build` again. `build` is given the cache of the chart's buffers on the GPU. -/
-def registerRetainedRedrawing (build : String → Pixels → Retention → IO (Array Bool → IO Scene)) : IO (String → IO Unit) := do
-  let hidden ← IO.mkRef (({} : Std.HashMap String (Array Bool)))
-  let draws ← IO.mkRef (({} : Std.HashMap String (Array Bool → IO Scene)))
-  let caches ← IO.mkRef (({} : Std.HashMap String Retention))
-  let sizes ← IO.mkRef (({} : Std.HashMap String Pixels))
-  registerPixels fun src px => do
-    let cache ← match (← caches.get).get? src with
-      | some c => pure c
-      | none => do let c ← Retention.new; caches.modify (·.insert src c); pure c
-    sizes.modify (·.insert src px)
-    let draw ← build src px cache
-    draws.modify (·.insert src draw)
-    draw ((← hidden.get).getD src #[])
-  let toggled ← Function.ofSyncFn fun args => do
-    if let some (Data.ref event _) := args[0]? then
-      let el ← event.get "target" Value
-      let src ← el.callMethod "getAttribute" #[toJS "src"] String
-      let detail ← event.get "detail" Value
-      let series ← detail.get "series" Nat
-      let hide ← detail.get "hidden" Bool
-      let old := (← hidden.get).getD src #[]
-      let off := (old ++ Array.replicate (series + 1 - old.size) false).setIfInBounds series hide
-      hidden.modify (·.insert src off)
-      if let some draw := (← draws.get).get? src then setScene el (← draw off)
-    return .undefined
-  let document ← (← global).get "document" Value
-  document.callMethod "addEventListener" #[toJS "inkproof-series", toJS toggled] Unit
-  pure fun src => do
-    let some px := (← sizes.get).get? src | return
-    let some cache := (← caches.get).get? src | return
-    cache.invalidate
-    let draw ← build src px cache
-    draws.modify (·.insert src draw)
-    let el ← document.callMethod "querySelector" #[toJS s!"inkproof-chart[src=\"{src}\"]"] Value
-    setScene el (← draw ((← hidden.get).getD src #[]))
-
 /-- Define the chart element, and draw each chart `build` makes of its `src` for its canvas's size and the series its legend has hidden. -/
 def registerRetained (build : String → Pixels → Retention → IO (Array Bool → IO Scene)) : IO Unit :=
-  discard <| registerRetainedRedrawing build
+  registerRetainedAs "inkproof-chart" fun src px => build src (Pixels.ofWeb px)
 
 /-- Draw each chart `build` makes from the series its legend has hidden, and again when a click on a legend entry hides or shows one or the canvas changes size; `build` runs again for every click. -/
 def registerLegend (build : String → Pixels → Array Bool → IO Scene) : IO Unit :=

@@ -66,13 +66,15 @@ def run (specs : List Spec) (redraws : List (Nat × String)) : IO Unit := do
             win.set "benchRedraw" (toJS (← times.get))
       return .undefined
     win.callMethod "addEventListener" #[toJS "inkproof-draw", toJS onDraw] Unit
-    let redraw ← Browser.registerRetainedRedrawing fun src px cache => do
+    let redraw ← registerRetainedRedrawable "inkproof-chart" fun src webPx cache => do
       let some c := charts.find? (·.spec.name == src) | throw (IO.userError s!"no chart {src}")
+      let px := Browser.Pixels.ofWeb webPx
       px.drawing cache (← drawing c px)
     for (ms, src) in redraws do
       let fire ← Function.ofSyncFn fun _ => do
         timing.set (some (src, ← now))
-        redraw src
+        let el ← (← win.get "document" Value).callMethod "querySelector" #[toJS s!"inkproof-chart[src=\"{src}\"]"] Value
+        redraw el
         return .undefined
       win.callMethod "setTimeout" #[toJS fire, toJS ms] Unit
   catch e => log .warn s!"the benchmark page failed: {e}" [])
