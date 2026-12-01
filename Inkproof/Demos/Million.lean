@@ -35,13 +35,14 @@ theorem noise_bounds (i : Nat) : -200 ≤ noise i ∧ noise i ≤ 200 := by
   have := Nat.mod_lt ((i * 2654435761 + 97) % 4294967296 / 4096) (by decide : 401 > 0)
   omega
 
-def samples : Array Int := (Array.range total).map sample
+/-- The first `n` samples. Marked, and taking `n`, so that the compiler does not evaluate a call at program start-up: only the page that draws them pays for a million samples. -/
+@[never_extract] def samples (n : Nat) : Array Int := (Array.range n).map sample
 
-theorem samples_size : samples.size = total := by simp [samples]
+theorem samples_size (n : Nat) : (samples n).size = n := by simp [samples]
 
-def pyramid : Pyramid Extent := Reduce.pyramid samples
+@[never_extract] def pyramid (n : Nat) : Pyramid Extent := Reduce.pyramid (samples n)
 
-theorem pyramid_eq : pyramid = Reduce.pyramid samples := rfl
+theorem pyramid_eq (n : Nat) : pyramid n = Reduce.pyramid (samples n) := rfl
 
 def columnExtents (p : Pyramid Extent) : Array Extent := Reduce.columnExtents p total columns
 
