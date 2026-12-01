@@ -93,6 +93,9 @@ const initScript = () => {
     const orig = WebAssembly[k];
     WebAssembly[k] = async function (...a) { const r = await orig.apply(this, a); scan(r.instance ?? r); return r; };
   }
+  const show = v => { try { return JSON.stringify(v, Object.getOwnPropertyNames(Object(v))); } catch { return String(v); } };
+  addEventListener('unhandledrejection', e => console.error(`unhandled rejection: ${show(e.reason)}`));
+  addEventListener('error', e => console.error(`error: ${show(e.error)}`));
   window.wasmBytes = () => [...mems].reduce((t, m) => t + m.buffer.byteLength, 0);
 };
 
@@ -111,6 +114,7 @@ async function playwrightDriver(kind) {
       await context?.close();
       context = await browser.newContext({ viewport, deviceScaleFactor: dpr });
       page = await context.newPage();
+    page.on('console', m => { if (m.type() === 'error') console.error(`${kind}: ${m.text()}`); });
     page.on('crash', () => console.error(`${kind}: page crashed`));
     page.on('pageerror', e => console.error(`${kind}: page error: ${e.message}`));
       await page.addInitScript(initScript);
