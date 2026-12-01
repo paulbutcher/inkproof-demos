@@ -5,7 +5,7 @@ import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
 
 const web = new URL('./web/', import.meta.url).pathname;
 const pages = ['index.html', ...readdirSync(web, { withFileTypes: true }).filter(d => d.isDirectory() && d.name !== 'public').map(d => `${d.name}/index.html`),
-  'bench/10m/index.html'];
+  'bench/10m/index.html', 'bench/600-series/index.html'];
 
 // The reference page runs uPlot from npm, which is a development dependency and so is copied beside it, not bundled.
 const uplot = {

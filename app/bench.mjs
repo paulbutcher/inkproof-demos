@@ -28,6 +28,7 @@ const pair = (uplot, inkproof) => [
 const benches = [
   { title: 'Server events, 55,550 points x 3 series', pages: pair('bench/uplot.html', 'bench/'), y: 350, redraws: 0 },
   { title: '10M points: 2,000,000 x 1 series and 40,000 x 50 series', pages: pair('bench/10m/uplot.html', 'bench/10m/'), y: 200, redraws: 2 },
+  { title: '600 series x 8,000 points', pages: pair('bench/600-series/uplot.html', 'bench/600-series/'), y: 400, redraws: 0 },
 ];
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json' };

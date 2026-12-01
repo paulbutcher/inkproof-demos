@@ -33,6 +33,8 @@ def onePoints : Spec := ⟨"one", "2,000,000 points x 1 series", 2000000, 1, 0, 
 
 def fifty : Spec := ⟨"fifty", "40,000 points x 50 series", 40000, 50, 200, 1920, 400, 2⟩
 
+def series600 : Spec := ⟨"series600", "600 Series x 8,000 points", 8000, 600, 100, 1920, 800, 3⟩
+
 def spikeEvery : Nat := 50000
 
 /-- The size of a spike, in hundredths. -/
