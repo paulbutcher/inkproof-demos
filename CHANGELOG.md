@@ -2,7 +2,8 @@
 
 ## v0.56.2
 
-- The test driver runs only the tests that need a real GPU when `GUILD_GPU=1` is set, with `test/gpu-paths` listing what they depend on, and retries `npm ci`'s downloads.
+- The test driver runs only the tests that need a real GPU when `GUILD_GPU=1` is set, with `test/gpu-paths` listing what they depend on.
+- The test driver retries `npm ci`'s downloads.
 
 ## v0.56.1
 
