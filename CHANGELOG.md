@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.56.3
+
+- Measures uPlot's 600-series page beside uPlot 1.6.32, at `bench/600-series/`.
+- Uses inkproof-gpu v0.28.4 and inkproof-web v0.38.2.
+
 ## v0.56.2
 
 - The test driver runs only the tests that need a real GPU when `GUILD_GPU=1` is set, with `test/gpu-paths` listing what they depend on.
