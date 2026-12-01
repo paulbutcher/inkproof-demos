@@ -4,12 +4,12 @@
 
 - A benchmark page, `bench/10m/`, draws uPlot's 10M-point page (one series of 2,000,000 points and 50 of 40,000) with uPlot 1.6.32 beside it, and `npm run bench` reports the data preparation and `setData` redraw times of both.
 - Uses inkproof-gpu v0.26.2, which draws 150 series of 1920 columns without running out of WebAssembly memory.
+- A page runs only its own demo's data at start-up: the large data sets are functions of their size, called by the page that draws them.
 
 ## v0.54.0
 
 - A benchmark page, `bench/`, draws uPlot's `bench/uPlot.html` chart from its data, with uPlot 1.6.32 beside it at `bench/uplot.html`, and `npm run bench` measures both as uPlot's README does.
 - Page modules import the native modules they use, not all of them through `Browser`.
-- A page runs only its own demo's data at start-up: the large data sets are functions of their size, called by the page that draws them.
 
 ## v0.53.1
 
