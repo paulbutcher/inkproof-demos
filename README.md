@@ -51,7 +51,7 @@ Needs git, Node 24 and [elan](https://github.com/leanprover/elan). From the repo
 
 ## Credits
 
-`app/bench-baseline.json` holds Inkproof's macOS medians per browser and column; `npm run bench` on a Mac fails when a listed column is over 10% worse, and a column left out is not gated. A baseline changes only in a pull request that says why.
+`app/bench-baseline.json` holds Inkproof's macOS medians per browser, benchmark title and column; `npm run bench` on a Mac fails when a listed column is over 10% worse, and a column left out is not gated. A baseline changes only in a pull request that says why.
 
 The benchmark page draws uPlot's `bench/data.json` (MIT, `app/web/public/bench/LICENSE-uPlot`), prepared as its `bench/uPlot.html` does, and runs beside an adapted copy of that page against uplot 1.6.32 from npm. The 10M page generates its data as uPlot's `bench/uPlot-10M.html` does (MIT), with a seeded generator in place of `Math.random`, and runs beside an adapted copy of that page.
 
