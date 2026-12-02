@@ -12,15 +12,15 @@ package «inkproof-demos» where
     ⟨`warningAsError, true⟩
   ]
 
-require «inkproof-web» from git "https://github.com/paulbutcher/inkproof-web" @ "v0.38.6"
+require «inkproof-web» from git "https://github.com/paulbutcher/inkproof-web" @ "v0.39.1"
 require «inkproof-export» from git "https://github.com/paulbutcher/inkproof-export" @ "v0.5.0"
 require «inkproof-viewport» from git "https://github.com/paulbutcher/inkproof-viewport" @ "v0.10.1"
-require «inkproof-scene» from git "https://github.com/paulbutcher/inkproof-scene" @ "v0.36.0"
+require «inkproof-scene» from git "https://github.com/paulbutcher/inkproof-scene" @ "v0.37.0"
 require «inkproof-scale» from git "https://github.com/paulbutcher/inkproof-scale" @ "v0.12.1"
 require «inkproof-axis» from git "https://github.com/paulbutcher/inkproof-axis" @ "v0.17.0"
 require «inkproof-core» from git "https://github.com/paulbutcher/inkproof-core" @ "v0.15.0"
 require «inkproof-float» from git "https://github.com/paulbutcher/inkproof-float" @ "v0.10.0"
-require «inkproof-gpu» from git "https://github.com/paulbutcher/inkproof-gpu" @ "v0.31.0"
+require «inkproof-gpu» from git "https://github.com/paulbutcher/inkproof-gpu" @ "v0.32.0"
 require «lean-random-sampling» from git "https://github.com/paulbutcher/lean-random-sampling" @ "v0.1.0"
 
 @[default_target]
