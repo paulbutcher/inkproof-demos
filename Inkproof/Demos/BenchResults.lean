@@ -65,6 +65,10 @@ def thread (b : Bench) : Chart :=
   | some (_, u, i) => pair #["Load", "Mousemove 10s", "Toggle 6x"] (times u) (times i)
   | none => pair #[] #[] #[]
 
+theorem thread_of_none (b : Bench) (h : (b.browsers.filter fun (_, u, _) => u.threadMs.isSome)[0]? = none) :
+    thread b = pair #[] #[] #[] := by
+  simp [thread, h]
+
 /-- The charts of the page in order, each with the name its element asks for. -/
 def charts : List (String × Chart) :=
   benches.toList.zipIdx.flatMap fun (b, i) =>

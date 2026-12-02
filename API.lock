@@ -239,6 +239,7 @@ def Inkproof.Demos.BenchResults.pair : Array String → Array Rat → Array Rat 
 theorem Inkproof.Demos.BenchResults.pair_axis : ∀ (groups : Array String) (uplot inkproof : Array Rat), (Inkproof.Demos.BenchResults.pair groups uplot inkproof).axis = (0, Array.foldl Max.max 0 (uplot ++ inkproof))
 theorem Inkproof.Demos.BenchResults.pair_groups : ∀ (groups : Array String) (uplot inkproof : Array Rat), (Inkproof.Demos.BenchResults.pair groups uplot inkproof).groups = groups
 def Inkproof.Demos.BenchResults.thread : Inkproof.Demos.BenchResults.Bench → Inkproof.Demos.Bars.Chart
+theorem Inkproof.Demos.BenchResults.thread_of_none : ∀ (b : Inkproof.Demos.BenchResults.Bench), (Array.filter (fun x => match x with | (fst, u, snd) => u.threadMs.isSome) b.browsers)[0]? = Option.none → Inkproof.Demos.BenchResults.thread b = Inkproof.Demos.BenchResults.pair #[] #[] #[]
 def Inkproof.Demos.BenchResults.uplotFill : Inkproof.Scene.Color
 structure Inkproof.Demos.BenchSeries.Spec : Type
 def Inkproof.Demos.BenchSeries.Spec.color : Inkproof.Demos.BenchSeries.Spec → Nat → Inkproof.Scene.Color
