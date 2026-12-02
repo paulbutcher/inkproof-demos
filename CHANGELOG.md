@@ -1,10 +1,12 @@
 # Changelog
 
+## v0.57.0
+
+- Measures uPlot's 600-series page beside uPlot 1.6.32, at `bench/600-series/`, drawing each series as a packed envelope so it runs to the end at devicePixelRatio 2.
+- Uses inkproof-gpu v0.29.0, inkproof-scene v0.35.0 and inkproof-web v0.38.3.
+
 ## v0.56.3
 
-- Measures uPlot's 600-series page beside uPlot 1.6.32, at `bench/600-series/`.
-- Draws each series of the 600-series page as a packed envelope, so it runs to the end at devicePixelRatio 2.
-- Uses inkproof-gpu v0.29.0, inkproof-scene v0.35.0 and inkproof-web v0.38.3.
 
 ## v0.56.2
 
