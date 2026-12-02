@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.58.0
+
+- Measures uPlot's 600-series page beside uPlot 1.6.32, at `bench/600-series/`, drawing each series as a packed envelope.
+
 ## v0.57.1
 
 - Depends on inkproof-web 0.38.5 and inkproof-gpu 0.31.0, whose packed-envelope tessellation is far faster.
