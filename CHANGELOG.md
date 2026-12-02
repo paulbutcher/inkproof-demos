@@ -5,6 +5,10 @@
 - A Bench results page charts Inkproof against uPlot column by column from the macOS job's medians, and the README has a Performance section with them.
 - The benchmark script prints the results JSON in its log.
 
+## v0.56.3
+
+- The macOS job's benchmark step fails when a column of Inkproof's in `app/bench-baseline.json` is more than 10% worse, naming the page, browser, column and both values; timed columns are ratios to a calibration timed in the same run.
+
 ## v0.56.2
 
 - The test driver runs only the tests that need a real GPU when `GUILD_GPU=1` is set, with `test/gpu-paths` listing what they depend on.

@@ -38,7 +38,8 @@ script test do
   if code != 0 then return code
   -- The GPU suite is the benchmark alone: the other browser tests don't depend on the GPU.
   let steps := #[("build", "npx", #["vite", "build"])] ++
-    (if gpu then #[] else #[("browser", "node", #["--test", "browser.test.mjs"])])
+    (if gpu then #[] else #[("browser", "node", #["--test", "browser.test.mjs"])]) ++
+    #[("bench gate", "node", #["--test", "benchgate.test.mjs"])]
   for (name, cmd, args) in steps do
     IO.println s!"== {name}"
     let child ← IO.Process.spawn { cmd, args, cwd := app, env := #[("LASM_EDITOR", some "0")] }
