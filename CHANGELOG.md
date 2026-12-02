@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.57.2
+## v0.58.0
 
 - Converts floats to Nat and Int with inkproof-float 0.10.0's Float.toNat and Float.toInt, not through UInt64 and Int64.
 
