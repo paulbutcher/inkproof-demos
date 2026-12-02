@@ -3,6 +3,7 @@
 ## v0.59.0
 
 - Measures uPlot's 600-series page beside uPlot 1.6.32, at `bench/600-series/`, drawing each series as a packed envelope.
+- Depends on inkproof-web 0.39.1, inkproof-scene 0.37.0 and inkproof-gpu 0.32.0, so the 600-series page runs at devicePixelRatio 2.
 
 ## v0.58.0
 
