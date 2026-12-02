@@ -2,6 +2,7 @@
 Copyright (c) 2026 Paul Butcher. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Inkproof.Float.ToNat
 import Inkproof.Core
 import Inkproof.Scene
 import Inkproof.Scale
@@ -12,7 +13,7 @@ import Inkproof.Demos.Latency
 
 namespace Inkproof.Demos.LatencyHistogram
 
-open Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos
+open Inkproof.Float Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos
 
 /-- Latencies are counted in buckets this wide, in milliseconds. -/
 def bucket : Nat := 5
@@ -24,12 +25,12 @@ def floor : Int := 5
 @[never_extract] def columns (n : Nat) : Array (Array Int) :=
   (List.range n).toArray.map fun i =>
     let m := (Data.ints (1000 + i) 1 200 500)[0]?.getD 200
-    (Latency.draws (2000 + i) m 30 30 3).map fun v => max floor (Int.ofNat v.floor.toUInt64.toNat)
+    (Latency.draws (2000 + i) m 30 30 3).map fun v => max floor (Int.ofNat v.floor.toNat)
 
 theorem columns_eq (n : Nat) : columns n =
     (List.range n).toArray.map fun i =>
       let m := (Data.ints (1000 + i) 1 200 500)[0]?.getD 200
-      (Latency.draws (2000 + i) m 30 30 3).map fun v => max floor (Int.ofNat v.floor.toUInt64.toNat) := rfl
+      (Latency.draws (2000 + i) m 30 30 3).map fun v => max floor (Int.ofNat v.floor.toNat) := rfl
 
 /-- Every latency, over every one of `n` columns. -/
 @[never_extract] def samples (n : Nat) : Array Int := (columns n).flatten

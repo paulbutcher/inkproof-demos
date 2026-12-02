@@ -2,6 +2,7 @@
 Copyright (c) 2026 Paul Butcher. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Inkproof.Float.ToNat
 import Inkproof.Core
 import Inkproof.Scene
 import Inkproof.Scale
@@ -11,7 +12,7 @@ import Inkproof.Demos.Frame
 
 namespace Inkproof.Demos.Scatter
 
-open Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos
+open Inkproof.Float Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos
 
 def red : Color := ⟨255, 0, 0, 255⟩
 def green : Color := ⟨0, 128, 0, 255⟩
@@ -77,10 +78,10 @@ theorem rightRange_eq : rightRange = Data.extent ((allBubbles true).map (·.y)) 
 
 /-- The radius in pixels of a bubble whose area is proportional to its size, the largest having diameter 60. -/
 def radius (size maxSize : Nat) : Rat :=
-  (((30 * Float.sqrt (size.toFloat / maxSize.toFloat) * 1000).round.toUInt64.toNat : Nat) : Rat) / 1000
+  (((30 * Float.sqrt (size.toFloat / maxSize.toFloat) * 1000).round.toNat : Nat) : Rat) / 1000
 
 theorem radius_eq (size maxSize : Nat) :
-    radius size maxSize = (((30 * Float.sqrt (size.toFloat / maxSize.toFloat) * 1000).round.toUInt64.toNat : Nat) : Rat) / 1000 := rfl
+    radius size maxSize = (((30 * Float.sqrt (size.toFloat / maxSize.toFloat) * 1000).round.toNat : Nat) : Rat) / 1000 := rfl
 
 /-- The largest size of any bubble, which has the largest radius. -/
 def maxSize : Nat := regions.foldl (fun m r => r.bubbles.foldl (fun m b => max m b.size) m) 1

@@ -2,6 +2,7 @@
 Copyright (c) 2026 Paul Butcher. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Inkproof.Float.ToNat
 import Inkproof.Scene.Scale
 import Inkproof.Demos.Axes
 import Inkproof.Demos.Hover
@@ -21,11 +22,11 @@ import Lasm.JS
 
 namespace Inkproof.Demos.Browser
 
-open Inkproof.Web Inkproof.Web.Host Inkproof.Scene Inkproof.Axis Lasm.JS
+open Inkproof.Float Inkproof.Web Inkproof.Web.Host Inkproof.Scene Inkproof.Axis Lasm.JS
 
 private def randomSeed : IO Nat := do
   let r ← (← (← global).get "Math").callMethod "random" #[] Float
-  pure (r * 4294967296).toUInt64.toNat
+  pure (r * 4294967296).toNat
 
 /-- The seed of the page's random data: the `seed` query parameter if it is a natural number, otherwise a fresh random one. A malformed value is logged and ignored. -/
 def seed : IO Nat := do
@@ -43,7 +44,7 @@ def seed : IO Nat := do
 /-- The width of the window in CSS pixels. -/
 def windowWidth : IO Nat := do
   let w ← (← global).get "innerWidth" Float
-  pure w.round.toUInt64.toNat
+  pure w.round.toNat
 
 /-- The labels of a bottom axis followed by those of a left axis. -/
 def tickLabels (axes : List AxisDrawing) : Array Label :=

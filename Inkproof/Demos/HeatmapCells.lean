@@ -2,6 +2,7 @@
 Copyright (c) 2026 Paul Butcher. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Inkproof.Float.ToNat
 import Inkproof.Scene
 import Inkproof.Scale
 import Inkproof.Demos.Lines
@@ -10,7 +11,7 @@ import Inkproof.Demos.Latency
 
 namespace Inkproof.Demos.HeatmapCells
 
-open Inkproof.Scene Inkproof.Scale Inkproof.Demos Inkproof.Demos.Lines
+open Inkproof.Float Inkproof.Scene Inkproof.Scale Inkproof.Demos Inkproof.Demos.Lines
 
 /-- The number of latency samples, one every tenth of a second. -/
 def samples : Nat := 45000
@@ -31,9 +32,9 @@ def xIndex (i : Nat) : Nat := (start + i) / xBin
 theorem xIndex_eq (i : Nat) : xIndex i = (start + i) / xBin := rfl
 
 /-- The index of the 2 ms cell of a latency; cells below zero have negative indices. -/
-def yIndex (v : Float) : Int := (v / yBin.toFloat).floor.toInt64.toInt
+def yIndex (v : Float) : Int := (v / yBin.toFloat).floor.toInt
 
-theorem yIndex_eq (v : Float) : yIndex v = (v / yBin.toFloat).floor.toInt64.toInt := rfl
+theorem yIndex_eq (v : Float) : yIndex v = (v / yBin.toFloat).floor.toInt := rfl
 
 theorem xIndex_mono {i j : Nat} (h : i ≤ j) : xIndex i ≤ xIndex j := by
   unfold xIndex

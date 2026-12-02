@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.57.2
+
+- Converts floats to Nat and Int with inkproof-float 0.10.0's Float.toNat and Float.toInt, not through UInt64 and Int64.
+
 ## v0.57.1
 
 - Depends on inkproof-web 0.38.5 and inkproof-gpu 0.31.0, whose packed-envelope tessellation is far faster.

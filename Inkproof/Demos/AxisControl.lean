@@ -2,6 +2,7 @@
 Copyright (c) 2026 Paul Butcher. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Inkproof.Float.ToNat
 import Inkproof.Axis
 import Inkproof.Core
 import Inkproof.Scene
@@ -13,7 +14,7 @@ import RandomSampling
 
 namespace Inkproof.Demos.AxisControl
 
-open Inkproof.Axis Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos
+open Inkproof.Float Inkproof.Axis Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos
 
 /-- The number of points of the series: `0` to `n - 1`. -/
 def n : Nat := 500001
@@ -27,9 +28,9 @@ theorem signal_eq (x : Nat) (noise : Float) : signal x noise =
     noise + Float.sin (x.toFloat * 0.00002) * 40 + Float.sin (x.toFloat * 0.001) * 5 + Float.sin (x.toFloat * 0.1) * 2 := rfl
 
 /-- A value rounded to thousandths, the exact number the chart plots. -/
-def thousandths (v : Float) : Rat := (Rat.ofInt (v * 1000).round.toInt64.toInt) / 1000
+def thousandths (v : Float) : Rat := (Rat.ofInt (v * 1000).round.toInt) / 1000
 
-theorem thousandths_eq (v : Float) : thousandths v = (Rat.ofInt (v * 1000).round.toInt64.toInt) / 1000 := rfl
+theorem thousandths_eq (v : Float) : thousandths v = (Rat.ofInt (v * 1000).round.toInt) / 1000 := rfl
 
 /-- The `n` points of the series, the noise drawn from a fixed seed so that every visit shows the same chart. Marked, and taking `n`, so that the compiler does not evaluate a call at program start-up: only this page pays for the points. -/
 @[never_extract] def points (n : Nat) : Array (Rat × Option Rat) :=

@@ -2,6 +2,7 @@
 Copyright (c) 2026 Paul Butcher. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Inkproof.Float.ToNat
 import Inkproof.Axis
 import Inkproof.Core
 import Inkproof.Scene
@@ -12,7 +13,7 @@ import Inkproof.Demos.ServerEvents
 
 namespace Inkproof.Demos.Bench
 
-open Inkproof.Axis Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos Inkproof.Demos.Reduce
+open Inkproof.Float Inkproof.Axis Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos Inkproof.Demos.Reduce
 
 def round2 (v : Float) : Float := (v * 100).round / 100
 
@@ -23,9 +24,9 @@ def round3 (v : Float) : Float := (v * 1000).round / 1000
 theorem round3_eq (v : Float) : round3 v = (v * 1000).round / 1000 := rfl
 
 /-- A value with at most two decimals, in hundredths. Every value of the data has at most two once rounded as above. -/
-def hundredths (v : Float) : Int := Int.ofNat (v * 100).round.toUInt64.toNat
+def hundredths (v : Float) : Int := Int.ofNat (v * 100).round.toNat
 
-theorem hundredths_eq (v : Float) : hundredths v = Int.ofNat (v * 100).round.toUInt64.toNat := rfl
+theorem hundredths_eq (v : Float) : hundredths v = Int.ofNat (v * 100).round.toNat := rfl
 
 /-- The samples of the data file as the series are drawn: the time of each in seconds, then CPU load, RAM use and traffic in hundredths of their unit. -/
 structure Prepared where
@@ -41,21 +42,21 @@ theorem Prepared.total_eq (p : Prepared) : p.total = p.cpu.size := rfl
 
 /-- The packed file is its field count, as many field names, then a row of fields for each sample: time in minutes, idle percent, then received, sent, read, written, used and free as the file lists them. CPU is `100 - idle`, RAM the share used of used and free, and TCP Out what was sent. -/
 def prepare (packed : Array Float) : Prepared :=
-  let fields := (packed.getD 0 0).toUInt64.toNat
+  let fields := (packed.getD 0 0).toNat
   if fields < 7 then {} else
   let rows := (packed.size - (fields + 1)) / fields
   let cell (r k : Nat) : Float := packed.getD (fields + 1 + r * fields + k) 0
-  { start := ((cell 0 0) * 60).toUInt64.toNat
+  { start := ((cell 0 0) * 60).toNat
     cpu := (Array.range rows).map fun r => hundredths (round3 (100 - cell r 1))
     ram := (Array.range rows).map fun r => hundredths (round2 (100 * cell r 5 / (cell r 5 + cell r 6)))
     tcp := (Array.range rows).map fun r => hundredths (cell r 3) }
 
 theorem prepare_eq (packed : Array Float) : prepare packed =
-    (if (packed.getD 0 0).toUInt64.toNat < 7 then {} else
-    let fields := (packed.getD 0 0).toUInt64.toNat
+    (if (packed.getD 0 0).toNat < 7 then {} else
+    let fields := (packed.getD 0 0).toNat
     let rows := (packed.size - (fields + 1)) / fields
     let cell (r k : Nat) : Float := packed.getD (fields + 1 + r * fields + k) 0
-    { start := ((cell 0 0) * 60).toUInt64.toNat
+    { start := ((cell 0 0) * 60).toNat
       cpu := (Array.range rows).map fun r => hundredths (round3 (100 - cell r 1))
       ram := (Array.range rows).map fun r => hundredths (round2 (100 * cell r 5 / (cell r 5 + cell r 6)))
       tcp := (Array.range rows).map fun r => hundredths (cell r 3) }) := rfl
