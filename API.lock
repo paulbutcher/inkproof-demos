@@ -240,6 +240,7 @@ theorem Inkproof.Demos.BenchResults.pair_axis : ∀ (groups : Array String) (upl
 theorem Inkproof.Demos.BenchResults.pair_groups : ∀ (groups : Array String) (uplot inkproof : Array Rat), (Inkproof.Demos.BenchResults.pair groups uplot inkproof).groups = groups
 def Inkproof.Demos.BenchResults.thread : Inkproof.Demos.BenchResults.Bench → Inkproof.Demos.Bars.Chart
 theorem Inkproof.Demos.BenchResults.thread_of_none : ∀ (b : Inkproof.Demos.BenchResults.Bench), (Array.filter (fun x => match x with | (fst, u, snd) => u.threadMs.isSome) b.browsers)[0]? = Option.none → Inkproof.Demos.BenchResults.thread b = Inkproof.Demos.BenchResults.pair #[] #[] #[]
+theorem Inkproof.Demos.BenchResults.thread_of_some : ∀ (b : Inkproof.Demos.BenchResults.Bench) (n : String) (u i : Inkproof.Demos.BenchResults.Row), (Array.filter (fun x => match x with | (fst, u, snd) => u.threadMs.isSome) b.browsers)[0]? = Option.some (n, u, i) → Inkproof.Demos.BenchResults.thread b = Inkproof.Demos.BenchResults.pair #["Load", "Mousemove 10s", "Toggle 6x"] (match u.threadMs with | Option.some (l, m, t) => #[l, m, t] | Option.none => #[]) (match i.threadMs with | Option.some (l, m, t) => #[l, m, t] | Option.none => #[])
 def Inkproof.Demos.BenchResults.uplotFill : Inkproof.Scene.Color
 structure Inkproof.Demos.BenchSeries.Spec : Type
 def Inkproof.Demos.BenchSeries.Spec.color : Inkproof.Demos.BenchSeries.Spec → Nat → Inkproof.Scene.Color

@@ -65,6 +65,13 @@ def thread (b : Bench) : Chart :=
   | some (_, u, i) => pair #["Load", "Mousemove 10s", "Toggle 6x"] (times u) (times i)
   | none => pair #[] #[] #[]
 
+theorem thread_of_some (b : Bench) (n : String) (u i : Row)
+    (h : (b.browsers.filter fun (_, u, _) => u.threadMs.isSome)[0]? = some (n, u, i)) :
+    thread b = pair #["Load", "Mousemove 10s", "Toggle 6x"]
+      (match u.threadMs with | some (l, m, t) => #[l, m, t] | none => #[])
+      (match i.threadMs with | some (l, m, t) => #[l, m, t] | none => #[]) := by
+  simp [thread, h]
+
 theorem thread_of_none (b : Bench) (h : (b.browsers.filter fun (_, u, _) => u.threadMs.isSome)[0]? = none) :
     thread b = pair #[] #[] #[] := by
   simp [thread, h]
