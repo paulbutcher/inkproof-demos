@@ -1,8 +1,12 @@
 # Changelog
 
-## v0.58.0
+## v0.59.0
 
 - Measures uPlot's 600-series page beside uPlot 1.6.32, at `bench/600-series/`, drawing each series as a packed envelope.
+
+## v0.58.0
+
+- Converts floats to Nat and Int with inkproof-float 0.10.0's Float.toNat and Float.toInt, not through UInt64 and Int64.
 
 ## v0.57.1
 
@@ -15,6 +19,7 @@
 
 ## v0.56.3
 
+- The macOS job's benchmark step fails when a column of Inkproof's in `app/bench-baseline.json` is more than 10% worse, naming the page, browser, column and both values; timed columns are ratios to a calibration timed in the same run.
 
 ## v0.56.2
 

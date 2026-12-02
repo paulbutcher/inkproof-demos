@@ -134,6 +134,14 @@ def floatProjection (f : Frame) (cols : Nat) : FloatProjection Nat Int :=
   let dy := (p.y 100).toFloat - y0
   .mk (fun c => x0 + dx * c.toFloat) (fun v => y0 + dy * v.toFloat / 100)
 
+theorem floatProjection_x (f : Frame) (cols : Nat) (c : Nat) : (floatProjection f cols).x c =
+    ((projection f cols).x 0).toFloat +
+      ((((projection f cols).x cols).toFloat - ((projection f cols).x 0).toFloat) / cols.toFloat) * c.toFloat := rfl
+
+theorem floatProjection_y (f : Frame) (cols : Nat) (v : Int) : (floatProjection f cols).y v =
+    ((projection f cols).y 0).toFloat +
+      (((projection f cols).y 100).toFloat - ((projection f cols).y 0).toFloat) * v.toFloat / 100 := rfl
+
 /-- Each series as the envelope of its columns. -/
 def Spec.parts (s : Spec) (f : Frame) (cols : Nat) (exts : Array (Array Extent)) : Array DisplayList :=
   exts.zipIdx.map fun (e, j) => compilePackedEnvelopeOfExtents ⟨1, s.color j⟩ (floatProjection f cols) e

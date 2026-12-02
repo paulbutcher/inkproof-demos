@@ -269,6 +269,8 @@ field Inkproof.Demos.BenchSeries.Spec.title : Inkproof.Demos.BenchSeries.Spec �
 field Inkproof.Demos.BenchSeries.Spec.width : Inkproof.Demos.BenchSeries.Spec → Nat
 def Inkproof.Demos.BenchSeries.fifty : Inkproof.Demos.BenchSeries.Spec
 def Inkproof.Demos.BenchSeries.floatProjection : Inkproof.Demos.Frame → Nat → Inkproof.Scene.FloatProjection Nat Int
+theorem Inkproof.Demos.BenchSeries.floatProjection_x : ∀ (f : Inkproof.Demos.Frame) (cols c : Nat), (Inkproof.Demos.BenchSeries.floatProjection f cols).x c = ((Inkproof.Demos.BenchSeries.projection f cols).x 0).toFloat + (((Inkproof.Demos.BenchSeries.projection f cols).x cols).toFloat - ((Inkproof.Demos.BenchSeries.projection f cols).x 0).toFloat) / cols.toFloat * c.toFloat
+theorem Inkproof.Demos.BenchSeries.floatProjection_y : ∀ (f : Inkproof.Demos.Frame) (cols : Nat) (v : Int), (Inkproof.Demos.BenchSeries.floatProjection f cols).y v = ((Inkproof.Demos.BenchSeries.projection f cols).y 0).toFloat + (((Inkproof.Demos.BenchSeries.projection f cols).y 100).toFloat - ((Inkproof.Demos.BenchSeries.projection f cols).y 0).toFloat) * v.toFloat / 100
 def Inkproof.Demos.BenchSeries.levels : Nat → Nat → Nat → Array Nat
 theorem Inkproof.Demos.BenchSeries.levels_eq : ∀ (seed n hi : Nat), Inkproof.Demos.BenchSeries.levels seed n hi = (RandomSampling.nats (mkStdGen seed) n 0 hi).fst
 theorem Inkproof.Demos.BenchSeries.levels_size : ∀ (seed n hi : Nat), (Inkproof.Demos.BenchSeries.levels seed n hi).size = n
