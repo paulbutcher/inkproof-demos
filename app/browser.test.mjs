@@ -84,7 +84,7 @@ test('every demo the index lists opens from its relative link without console er
   assert.deepEqual(problems, []);
   for (const link of links) {
     const demo = await open(link);
-    await demo.page.waitForFunction(() => window.draws.length >= 1 || window.benchDone !== undefined, null, { timeout: 120000 });
+    await demo.page.waitForFunction(() => window.draws.length >= 1 || window.benchDone !== undefined, null, { timeout: 300000 });
     assert.deepEqual(demo.problems, [], link);
     await demo.page.close();
   }

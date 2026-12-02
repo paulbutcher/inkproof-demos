@@ -124,12 +124,21 @@ theorem projection_y (f : Frame) (cols : Nat) (v : Int) :
 theorem projection_x (f : Frame) (cols : Nat) (c : Nat) :
     (projection f cols).x c = (Linear.mk 0 (cols : Rat) f.left f.right).map (c : Rat) := rfl
 
+/-- Column index and value in hundredths to pixels, as floats. -/
+def floatProjection (f : Frame) (cols : Nat) : FloatProjection Nat Int :=
+  let p := projection f cols
+  let x0 := (p.x 0).toFloat
+  let dx := ((p.x cols).toFloat - x0) / cols.toFloat
+  let y0 := (p.y 0).toFloat
+  let dy := (p.y 100).toFloat - y0
+  .mk (fun c => x0 + dx * c.toFloat) (fun v => y0 + dy * v.toFloat / 100)
+
 /-- Each series as the envelope of its columns. -/
 def Spec.parts (s : Spec) (f : Frame) (cols : Nat) (exts : Array (Array Extent)) : Array DisplayList :=
-  exts.zipIdx.map fun (e, j) => compileEnvelopeOfExtents ⟨1, s.color j⟩ (projection f cols) e
+  exts.zipIdx.map fun (e, j) => compilePackedEnvelopeOfExtents ⟨1, s.color j⟩ (floatProjection f cols) e
 
 theorem Spec.parts_eq (s : Spec) (f : Frame) (cols : Nat) (exts : Array (Array Extent)) : s.parts f cols exts =
-    exts.zipIdx.map fun (e, j) => compileEnvelopeOfExtents ⟨1, s.color j⟩ (projection f cols) e := rfl
+    exts.zipIdx.map fun (e, j) => compilePackedEnvelopeOfExtents ⟨1, s.color j⟩ (floatProjection f cols) e := rfl
 
 /-- The extent of each of `cols` columns of every series. Each pyramid is dropped once its columns are cut, so only one is held at a time. -/
 def Spec.extents (s : Spec) (data : Array (Array Int)) (cols : Nat) : Array (Array Extent) :=

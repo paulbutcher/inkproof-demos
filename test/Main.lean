@@ -335,9 +335,9 @@ private def zoomTest : Except String Unit := do
     let (_, hidden) := c.commands cache false zoomed measure (c.width, c.height) 1 layers #[true]
     let (_, shownAgain) := c.commands cache false zoomed measure (c.width, c.height) 1 layers #[]
     let uploads (bytes : ByteArray) := ((Gpu.decode bytes.data.toList).getD []).filterMap fun cmd => match cmd.args with
-      | [_, .words ws] => if cmd.op == 1 then some ws else none
+      | [_, .words ws] => if cmd.op == 1 then some (Gpu.Words.ofList ws).bytes.data else none
       | _ => none
-    let lines := layers.toList.flatMap (·.words)
+    let lines := layers.toList.flatMap (·.words) |>.map (·.bytes.data)
     check (lines.all (uploads first).contains) "the first frame uploads every line"
     check (lines.all fun l => !(uploads second).contains l) "a frame under another view uploads no line again"
     check (lines.all fun l => !(uploads hidden).contains l && !(uploads shownAgain).contains l) "hiding a line and showing it again uploads no line again"
