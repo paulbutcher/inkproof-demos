@@ -10,5 +10,6 @@ package.json
 package-lock.json
 test/lakefile.lean
 test/lake-manifest.json
+app/browser.test.mjs
 app/benchgate.mjs
 app/bench-baseline.json

@@ -42,4 +42,5 @@ import Inkproof.Demos.CalendarTime
 import Inkproof.Demos.ArcsinhScales
 import Inkproof.Demos.CustomScales
 import Inkproof.Demos.Bench
+import Inkproof.Demos.BenchResults
 import Inkproof.Demos.BenchSeries

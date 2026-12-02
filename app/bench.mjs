@@ -278,8 +278,10 @@ for (const [kind, { version, benches: done }] of Object.entries(results)) {
   }
 }
 await mkdir(new URL('./bench-results/', import.meta.url), { recursive: true });
-await writeFile(new URL('./bench-results/results.json', import.meta.url), JSON.stringify({ machine: machine(), browsers: results }, null, '\t'));
+const json = JSON.stringify({ machine: machine(), browsers: results }, null, '\t');
+await writeFile(new URL('./bench-results/results.json', import.meta.url), json);
 await writeFile(new URL('./bench-results/table.md', import.meta.url), table);
+console.log(`Results JSON: ${JSON.stringify(JSON.parse(json))}`);
 const baseline = JSON.parse(await readFile(new URL('./bench-baseline.json', import.meta.url), 'utf8'));
 const gated = {};
 for (const [kind, { benches: done }] of Object.entries(results)) {

@@ -1,9 +1,13 @@
 # Changelog
 
+## v0.57.1
+
+- Depends on inkproof-web 0.38.5 and inkproof-gpu 0.31.0, whose packed-envelope tessellation is far faster.
+
 ## v0.57.0
 
-- Measures uPlot's 600-series page beside uPlot 1.6.32, at `bench/600-series/`, drawing each series as a packed envelope so it runs to the end at devicePixelRatio 2.
-- Uses inkproof-gpu v0.29.0, inkproof-scene v0.35.0 and inkproof-web v0.38.3.
+- A Bench results page charts Inkproof against uPlot column by column from the macOS job's medians, and the README has a Performance section with them.
+- The benchmark script prints the results JSON in its log.
 
 ## v0.56.3
 

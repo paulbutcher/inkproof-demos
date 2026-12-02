@@ -1,0 +1,33 @@
+<!--
+Copyright (c) 2026 Paul Butcher. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Inkproof against uPlot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      inkproof-chart { display: inline-block; vertical-align: top; }
+      figure { display: inline-block; margin: 0 0 8px 0; vertical-align: top; }
+      figure p { margin: 4px 0; width: 0; min-width: 100%; }
+    </style>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <h1>Inkproof against uPlot</h1>
+    <p><a href="../">All demos</a></p>
+    <p>Medians of five runs at device pixel ratio 2 on a Virtual Mac (Apple M5 Max), macOS 15.7.7, in Safari 18.6, WebKit 27.2 and Chromium 156.0.8078.4, against uPlot 1.6.32, from the macOS job of commit <code>df17f96</code>. Safari and WebKit report no main thread breakdown, so that chart is Chromium's. Each Inkproof page ships its own WebAssembly, which is most of its size.</p>
+    <h2>Server events, 55,550 points x 3 series</h2>
+    <figure><p>Download size, gzipped, in KB.</p><inkproof-chart src="size-0" highlight="on" number-format="en" legend="below-center static" style="width: 600px; height: 400px"></inkproof-chart></figure>
+    <figure><p>Time until the chart is drawn, in ms.</p><inkproof-chart src="done-0" highlight="on" number-format="en" legend="below-center static" style="width: 600px; height: 400px"></inkproof-chart></figure>
+    <figure><p>95th percentile frame interval while the pointer moves for ten seconds, in ms.</p><inkproof-chart src="frames-0" highlight="on" number-format="en" legend="below-center static" style="width: 600px; height: 400px"></inkproof-chart></figure>
+    <figure><p>Chromium's main thread time loading, moving the pointer for ten seconds and toggling a series six times, in ms.</p><inkproof-chart src="thread-0" highlight="on" number-format="en" legend="below-center static" style="width: 600px; height: 400px"></inkproof-chart></figure>
+    <h2>10M points: 2,000,000 x 1 series and 40,000 x 50 series</h2>
+    <figure><p>Download size, gzipped, in KB.</p><inkproof-chart src="size-1" highlight="on" number-format="en" legend="below-center static" style="width: 600px; height: 400px"></inkproof-chart></figure>
+    <figure><p>Time until the chart is drawn, in ms.</p><inkproof-chart src="done-1" highlight="on" number-format="en" legend="below-center static" style="width: 600px; height: 400px"></inkproof-chart></figure>
+    <figure><p>95th percentile frame interval while the pointer moves for ten seconds, in ms.</p><inkproof-chart src="frames-1" highlight="on" number-format="en" legend="below-center static" style="width: 600px; height: 400px"></inkproof-chart></figure>
+    <figure><p>Chromium's main thread time loading, moving the pointer for ten seconds and toggling a series six times, in ms.</p><inkproof-chart src="thread-1" highlight="on" number-format="en" legend="below-center static" style="width: 600px; height: 400px"></inkproof-chart></figure>
+  </body>
+</html>

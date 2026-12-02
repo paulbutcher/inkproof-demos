@@ -8,6 +8,7 @@ import Inkproof.Demos.Pages.AreaFill
 import Inkproof.Demos.Pages.ArcsinhScales
 import Inkproof.Demos.Pages.CustomScales
 import Inkproof.Demos.Pages.AxisControl
+import Inkproof.Demos.Pages.BenchResults
 import Inkproof.Demos.Pages.BoxWhisker
 import Inkproof.Demos.Pages.CalendarTime
 import Inkproof.Demos.Pages.Candlestick
@@ -49,6 +50,7 @@ def main : IO Unit := do
   | "arcsinh-scales" => Page.ArcsinhScales.run
   | "calendar-time" => Page.CalendarTime.run
   | "axis-control" => Page.AxisControl.run
+  | "bench-results" => Page.BenchResults.run
   | "box-whisker" => Page.BoxWhisker.run
   | "candlestick" => Page.Candlestick.run
   | "cursor-bind" => Page.CursorBind.run
