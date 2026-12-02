@@ -2,7 +2,7 @@
 
 ## v0.56.3
 
-- The macOS job's benchmark step fails when a column of Inkproof's in `app/bench-baseline.json` is more than 10% worse, naming the page, browser, column and both values.
+- The macOS job's benchmark step fails when a column of Inkproof's in `app/bench-baseline.json` is more than 10% worse, naming the page, browser, column and both values; timed columns are ratios to a calibration timed in the same run.
 
 ## v0.56.2
 

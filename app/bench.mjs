@@ -8,7 +8,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { execSync, spawn } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { columns, regressions } from './benchgate.mjs';
+import { calibration, columns, regressions } from './benchgate.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const root = new URL('./dist/', import.meta.url).pathname;
@@ -233,12 +233,17 @@ const machine = () => {
 };
 
 const results = {};
+const calibrationMs = {};
 let failed = false;
 for (const kind of browsers) {
   let d;
   try { d = await (kind === 'safari' ? safariDriver() : playwrightDriver(kind)); } catch (e) { console.error(`${kind}: ${e.message}`); failed = true; continue; }
   const done = [];
   try {
+  await d.fresh();
+  const calibrations = [];
+  for (let i = 0; i < 5; i++) calibrations.push((await d.evaluate(calibration))[0]);
+  calibrationMs[kind] = median(calibrations);
   for (const bench of benches.filter(b => b.title.includes(process.env.BENCH_ONLY ?? ''))) {
     const rows = [];
     for (const page of bench.pages) {
@@ -280,7 +285,7 @@ for (const [kind, { benches: done }] of Object.entries(results)) {
   gated[kind] = {};
   for (const { title, rows } of done) {
     const row = rows.find(r => r[0] === 'Inkproof');
-    gated[kind][title] = { Inkproof: columns(row) };
+    gated[kind][title] = { Inkproof: columns(row, calibrationMs[kind]) };
     if (!mac) continue;
     const bad = regressions(kind, `${title}, Inkproof`, gated[kind][title].Inkproof, baseline[kind]?.[title]?.Inkproof);
     for (const m of bad) console.error(`regression: ${m}`);
@@ -288,6 +293,7 @@ for (const [kind, { benches: done }] of Object.entries(results)) {
   }
   if (mac && !baseline[kind]) console.error(`${kind}: no baseline committed, nothing gated`);
 }
+console.log(`Calibration ms: ${JSON.stringify(calibrationMs)}`);
 console.log(`Gate columns, for a baseline: ${JSON.stringify(gated)}`);
 console.log(`Median of ${runs} runs, device pixel ratio ${dpr}, ${JSON.stringify(machine())}\n${table}`);
 if (failed) process.exitCode = 1;
