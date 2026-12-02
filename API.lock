@@ -231,7 +231,7 @@ constructor Inkproof.Demos.BenchResults.Row.mk : Rat → Rat → Rat → Option 
 field Inkproof.Demos.BenchResults.Row.threadMs : Inkproof.Demos.BenchResults.Row → Option (Rat × Rat × Rat)
 def Inkproof.Demos.BenchResults.benches : Array Inkproof.Demos.BenchResults.Bench
 def Inkproof.Demos.BenchResults.charts : List (String × Inkproof.Demos.Bars.Chart)
-theorem Inkproof.Demos.BenchResults.charts_length : Inkproof.Demos.BenchResults.charts.length = 8
+theorem Inkproof.Demos.BenchResults.charts_length : Inkproof.Demos.BenchResults.charts.length = 12
 def Inkproof.Demos.BenchResults.column : Inkproof.Demos.BenchResults.Bench → (Inkproof.Demos.BenchResults.Row → Rat) → Inkproof.Demos.Bars.Chart
 theorem Inkproof.Demos.BenchResults.column_eq : ∀ (b : Inkproof.Demos.BenchResults.Bench) (f : Inkproof.Demos.BenchResults.Row → Rat), Inkproof.Demos.BenchResults.column b f = Inkproof.Demos.BenchResults.pair (Array.map (fun x => x.fst) b.browsers) (Array.map (fun x => f x.snd.fst) b.browsers) (Array.map (fun x => f x.snd.snd) b.browsers)
 def Inkproof.Demos.BenchResults.inkproofFill : Inkproof.Scene.Color

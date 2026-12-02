@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.59.1
+## v0.60.0
 
 - Publishes the 600-series page beside uPlot 1.6.32 in the README and at `bench-results/`, from the macOS job of commit `9e9e4b9`.
 
