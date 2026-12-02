@@ -44,6 +44,44 @@ The [uPlot demos](https://leeoniya.github.io/uPlot/demos/index.html), recreated 
 - Give a page's charts a legend that reads each series at the cursor and hides it on a click, as uPlot's default legend does, drawing again from retained layers so that a click builds nothing again: `Browser.registerRetained`, `Browser.registerLines`, `Browser.Drawing`, `Pixels.drawing`, `Browser.registerLegend` (builds again per click), `Browser.seriesTraces`, `Browser.accessOf`, `Frame.viewConfig`, on the Annotations, Cursor Bind, Gradients, High Low Bands, Line Paths, Log Scales, Log Scales 2, Missing Data, Path Gap Clip, Points, Stacked, Sync Cursor and Zoom pages.
 - Give the Candlestick and Box Whisker charts a legend that reads a group of values at the cursor, as uPlot's does: `Browser.paneGroup`, `Browser.paneFrame`, `Browser.paneScene`.
 - Show the series and values of the data point nearest the pointer and a legend with each series at the cursor that hides or shows it, in the spirit of `tooltips-closest.html` and `legend-series.html`: `ZoomPage.mount` with the `tooltip`, `legend` and `focus` attributes (the series away from the pointer fade, as in uPlot), `Zoom.Chart.dimmed`, at `tooltip-legend/`.
+- Compare Inkproof with uPlot 1.6.32 column by column, from the macOS job's medians in Safari, WebKit and Chromium: `Inkproof.Demos.BenchResults.charts`, at `bench-results/`.
+
+## Performance
+
+Medians of five runs at device pixel ratio 2, measured by `npm run bench` in `app/` in the macOS job of commit `df17f96` on a Virtual Mac (Apple M5 Max), macOS 15.7.7, Safari 18.6, WebKit 27.2 and Chromium 156.0.8078.4, against uPlot 1.6.32 on the same machine. The charts are at `bench-results/` on the site. Columns: size is the page's JavaScript and WebAssembly in KB, gzipped in brackets; prep is the time to prepare the data; done is the time until the chart is drawn; js, rend, paint, sys are Chromium's main thread time in ms, which Safari and WebKit do not report; heap is the JS heap's peak and final MB, with Inkproof's WebAssembly memory in brackets where uPlot has none; mousemove and toggle are the main thread's time while the pointer moves for ten seconds and while a series is toggled six times, with the 50th and 95th percentile frame intervals in brackets. A figure of `---` was not measured.
+
+Server events, 55,550 points x 3 series:
+
+| browser | lib | size KB (gzip) | done ms | frame p50, p95 ms |
+| --- | --- | --- | --- | --- |
+| Safari | uPlot | 51.1 (22.1) | 13 | 17, 18 |
+| Safari | Inkproof | 1552.5 (369.5) | 431 | 17, 18 |
+| WebKit | uPlot | 51.1 (22.1) | 12 | 17, 19 |
+| WebKit | Inkproof | 1552.5 (369.5) | 401 | 17, 19 |
+| Chromium | uPlot | 51.1 (22.1) | 15 | 50, 100.1 |
+| Chromium | Inkproof | 1552.5 (369.5) | 465 | 66.6, 100 |
+
+10M points, 2,000,000 x 1 series and 40,000 x 50 series:
+
+| browser | lib | size KB (gzip) | prep ms | done ms | frame p50, p95 ms |
+| --- | --- | --- | --- | --- | --- |
+| Safari | uPlot | 51.1 (22.1) | 47 | 113 | 17, 18 |
+| Safari | Inkproof | 1564 (373.4) | 1574 | 5083 | 17, 18 |
+| WebKit | uPlot | 51.1 (22.1) | 49 | 120 | 17, 19 |
+| WebKit | Inkproof | 1564 (373.4) | 1558 | 3478 | 17, 19 |
+| Chromium | uPlot | 51.1 (22.1) | 75 | 62 | 50, 100 |
+| Chromium | Inkproof | 1564 (373.4) | 1353 | 4066 | 66.7, 100 |
+
+Chromium's main thread and memory, in ms and MB (Inkproof's WebAssembly memory in brackets):
+
+| benchmark | lib | load | mousemove | toggle | heap peak, final |
+| --- | --- | --- | --- | --- | --- |
+| server events | uPlot | 62 | 205 | 39 | 15, 3 |
+| server events | Inkproof | 1167 | 2081 | 2117 | 2, 2 (177.3) |
+| 10M | uPlot | 266 | 254 | 109 | 65, 42 |
+| 10M | Inkproof | 10232 | 1337 | 19 | 2, 2 (1523.8) |
+
+Inkproof's page ships its own WebAssembly, so it is larger and is slower to its first draw than uPlot's; its memory is in WebAssembly where uPlot's is in the JS heap. The medians are the JSON that `npm run bench` writes to `app/bench-results/results.json`, which the macOS job's log carries in its `Results JSON` line.
 
 ## Build and run
 

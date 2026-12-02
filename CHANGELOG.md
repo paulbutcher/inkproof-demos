@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.57.0
+
+- A Bench results page charts Inkproof against uPlot column by column from the macOS job's medians, and the README has a Performance section with them.
+- The benchmark script prints the results JSON in its log.
+
 ## v0.56.2
 
 - The test driver runs only the tests that need a real GPU when `GUILD_GPU=1` is set, with `test/gpu-paths` listing what they depend on.

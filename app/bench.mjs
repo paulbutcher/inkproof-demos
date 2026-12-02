@@ -271,7 +271,9 @@ for (const [kind, { version, benches: done }] of Object.entries(results)) {
   }
 }
 await mkdir(new URL('./bench-results/', import.meta.url), { recursive: true });
-await writeFile(new URL('./bench-results/results.json', import.meta.url), JSON.stringify({ machine: machine(), browsers: results }, null, '\t'));
+const json = JSON.stringify({ machine: machine(), browsers: results }, null, '\t');
+await writeFile(new URL('./bench-results/results.json', import.meta.url), json);
 await writeFile(new URL('./bench-results/table.md', import.meta.url), table);
+console.log(`Results JSON: ${JSON.stringify(JSON.parse(json))}`);
 console.log(`Median of ${runs} runs, device pixel ratio ${dpr}, ${JSON.stringify(machine())}\n${table}`);
 if (failed) process.exitCode = 1;

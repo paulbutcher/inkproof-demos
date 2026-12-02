@@ -219,6 +219,27 @@ def Inkproof.Demos.Bench.round2 : Float → Float
 theorem Inkproof.Demos.Bench.round2_eq : ∀ (v : Float), Inkproof.Demos.Bench.round2 v = (v * 100).round / 100
 def Inkproof.Demos.Bench.round3 : Float → Float
 theorem Inkproof.Demos.Bench.round3_eq : ∀ (v : Float), Inkproof.Demos.Bench.round3 v = (v * 1000).round / 1000
+structure Inkproof.Demos.BenchResults.Bench : Type
+field Inkproof.Demos.BenchResults.Bench.browsers : Inkproof.Demos.BenchResults.Bench → Array (String × Inkproof.Demos.BenchResults.Row × Inkproof.Demos.BenchResults.Row)
+constructor Inkproof.Demos.BenchResults.Bench.mk : String → Array (String × Inkproof.Demos.BenchResults.Row × Inkproof.Demos.BenchResults.Row) → Inkproof.Demos.BenchResults.Bench
+field Inkproof.Demos.BenchResults.Bench.title : Inkproof.Demos.BenchResults.Bench → String
+structure Inkproof.Demos.BenchResults.Row : Type
+field Inkproof.Demos.BenchResults.Row.done : Inkproof.Demos.BenchResults.Row → Rat
+field Inkproof.Demos.BenchResults.Row.frameP95 : Inkproof.Demos.BenchResults.Row → Rat
+field Inkproof.Demos.BenchResults.Row.gzipKB : Inkproof.Demos.BenchResults.Row → Rat
+constructor Inkproof.Demos.BenchResults.Row.mk : Rat → Rat → Rat → Option (Rat × Rat × Rat) → Inkproof.Demos.BenchResults.Row
+field Inkproof.Demos.BenchResults.Row.threadMs : Inkproof.Demos.BenchResults.Row → Option (Rat × Rat × Rat)
+def Inkproof.Demos.BenchResults.benches : Array Inkproof.Demos.BenchResults.Bench
+def Inkproof.Demos.BenchResults.charts : List (String × Inkproof.Demos.Bars.Chart)
+theorem Inkproof.Demos.BenchResults.charts_length : Inkproof.Demos.BenchResults.charts.length = 8
+def Inkproof.Demos.BenchResults.column : Inkproof.Demos.BenchResults.Bench → (Inkproof.Demos.BenchResults.Row → Rat) → Inkproof.Demos.Bars.Chart
+theorem Inkproof.Demos.BenchResults.column_eq : ∀ (b : Inkproof.Demos.BenchResults.Bench) (f : Inkproof.Demos.BenchResults.Row → Rat), Inkproof.Demos.BenchResults.column b f = Inkproof.Demos.BenchResults.pair (Array.map (fun x => x.fst) b.browsers) (Array.map (fun x => f x.snd.fst) b.browsers) (Array.map (fun x => f x.snd.snd) b.browsers)
+def Inkproof.Demos.BenchResults.inkproofFill : Inkproof.Scene.Color
+def Inkproof.Demos.BenchResults.pair : Array String → Array Rat → Array Rat → Inkproof.Demos.Bars.Chart
+theorem Inkproof.Demos.BenchResults.pair_axis : ∀ (groups : Array String) (uplot inkproof : Array Rat), (Inkproof.Demos.BenchResults.pair groups uplot inkproof).axis = (0, Array.foldl Max.max 0 (uplot ++ inkproof))
+theorem Inkproof.Demos.BenchResults.pair_groups : ∀ (groups : Array String) (uplot inkproof : Array Rat), (Inkproof.Demos.BenchResults.pair groups uplot inkproof).groups = groups
+def Inkproof.Demos.BenchResults.thread : Inkproof.Demos.BenchResults.Bench → Inkproof.Demos.Bars.Chart
+def Inkproof.Demos.BenchResults.uplotFill : Inkproof.Scene.Color
 structure Inkproof.Demos.BenchSeries.Spec : Type
 def Inkproof.Demos.BenchSeries.Spec.color : Inkproof.Demos.BenchSeries.Spec → Nat → Inkproof.Scene.Color
 theorem Inkproof.Demos.BenchSeries.Spec.color_eq : ∀ (s : Inkproof.Demos.BenchSeries.Spec) (j : Nat), s.color j = have rgb := Inkproof.Demos.BenchSeries.levels (s.seedOf j 4) 3 255; { r := (rgb.getD 0 0).toUInt8, g := (rgb.getD 1 0).toUInt8, b := (rgb.getD 2 0).toUInt8, a := 255 }

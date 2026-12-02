@@ -271,8 +271,11 @@ private def galleryBTest : Except String Unit := do
   check ((shade SparklinesBars.fillGradient ((SparklinesBars.height : Rat) - 1)).r == 255 && (shade SparklinesBars.fillGradient ((SparklinesBars.height : Rat) - 1)).g < 60) "the fill is red at the bottom of the plot"
 
 private def barsTest : Except String Unit := do
+  for (name, c) in BenchResults.charts do
+    check (c.series.size == 2 && c.series.all (·.values.size == c.groups.size)) s!"{name}: a bar for each library in each group"
+  check (BenchResults.charts.all fun (n, c) => !n.startsWith "thread" || c.groups.size == 3) "the main thread charts have a group for load, move and toggle"
   let measure := fun (t : String) => (7.0 * t.length.toFloat, 14.0)
-  let charts := GroupedBars.charts.map (·.2) ++ [MultiBars.builds 1, MultiBars.benchmark 1 false, MultiBars.benchmark 1 true]
+  let charts := GroupedBars.charts.map (·.2) ++ BenchResults.charts.map (·.2) ++ [MultiBars.builds 1, MultiBars.benchmark 1 false, MultiBars.benchmark 1 true]
   for c in charts do
     let p := c.plot
     let inside (r : Scene.Rect) := p.x0 ≤ min r.x0 r.x1 && max r.x0 r.x1 ≤ p.x1 && p.y0 ≤ min r.y0 r.y1 && max r.y0 r.y1 ≤ p.y1
