@@ -2,6 +2,7 @@
 Copyright (c) 2026 Paul Butcher. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Inkproof.Float.ToNat
 import Inkproof.Scene
 import Inkproof.Scale
 import Inkproof.Demos.Lines
@@ -12,7 +13,7 @@ import Inkproof.Demos.Data
 
 namespace Inkproof.Demos.LatencyHeatmap
 
-open Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos Inkproof.Demos.Lines
+open Inkproof.Float Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos Inkproof.Demos.Lines
 
 /-- The Unix time of the first column, in seconds. -/
 def start : Nat := 1642711320
@@ -21,12 +22,12 @@ def start : Nat := 1642711320
 @[never_extract] def columns (n : Nat) : Array (Array Nat) :=
   (List.range n).toArray.map fun i =>
     let m := (Data.ints (3000 + i) 1 200 500)[0]?.getD 200
-    ((Latency.draws (4000 + i) m 30 30 3).map fun v => max 50 (v * 10).floor.toUInt64.toNat).qsort (· < ·)
+    ((Latency.draws (4000 + i) m 30 30 3).map fun v => max 50 (v * 10).floor.toNat).qsort (· < ·)
 
 theorem columns_eq (n : Nat) : columns n =
     (List.range n).toArray.map fun i =>
       let m := (Data.ints (3000 + i) 1 200 500)[0]?.getD 200
-      ((Latency.draws (4000 + i) m 30 30 3).map fun v => max 50 (v * 10).floor.toUInt64.toNat).qsort (· < ·) := rfl
+      ((Latency.draws (4000 + i) m 30 30 3).map fun v => max 50 (v * 10).floor.toNat).qsort (· < ·) := rfl
 
 /-- The lowest and the highest latency in any column, in milliseconds, rounded outwards. -/
 def yBounds (cols : Array (Array Nat)) : Nat × Nat :=

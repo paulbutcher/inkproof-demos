@@ -7,6 +7,7 @@ The series are generated as uPlot's bench/uPlot-10M.html generates its
 and 10000 samples, a spike every 50000 and noise, here in hundredths with a seeded generator in place of
 `Math.random`.
 -/
+import Inkproof.Float.ToNat
 import RandomSampling
 import Inkproof.Core
 import Inkproof.Scene
@@ -16,7 +17,7 @@ import Inkproof.Demos.Reduce
 
 namespace Inkproof.Demos.BenchSeries
 
-open Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos Inkproof.Demos.Reduce
+open Inkproof.Float Inkproof.Core Inkproof.Scene Inkproof.Scale Inkproof.Demos Inkproof.Demos.Reduce
 
 /-- One chart of a benchmark page: `count` series of `points` samples, each `shift` hundredths above the last. -/
 structure Spec where
@@ -42,9 +43,9 @@ def spikeSize : Int := 1000
 
 /-- `2 sin (i / 100)` in hundredths. -/
 def wave (i : Nat) : Int :=
-  Int.ofNat (200 * Float.sin (Float.ofNat i / 100) + 200).round.toUInt64.toNat - 200
+  Int.ofNat (200 * Float.sin (Float.ofNat i / 100) + 200).round.toNat - 200
 
-theorem wave_eq (i : Nat) : wave i = Int.ofNat (200 * Float.sin (Float.ofNat i / 100) + 200).round.toUInt64.toNat - 200 := rfl
+theorem wave_eq (i : Nat) : wave i = Int.ofNat (200 * Float.sin (Float.ofNat i / 100) + 200).round.toNat - 200 := rfl
 
 /-- `n` draws in `0..hi`, hundredths of a unit. -/
 def levels (seed n hi : Nat) : Array Nat := (RandomSampling.nats (mkStdGen seed) n 0 hi).1

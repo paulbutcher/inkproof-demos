@@ -2,11 +2,12 @@
 Copyright (c) 2026 Paul Butcher. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Inkproof.Float.ToNat
 import Inkproof.Demos
 import InkproofTools.Test.Harness
 import InkproofTools.Test.Platform
 
-open InkproofTools.Test Inkproof.Demos Inkproof.Scene Inkproof
+open Inkproof.Float InkproofTools.Test Inkproof.Demos Inkproof.Scene Inkproof
 
 private def areaFillTest : Except String Unit := do
   for seed in [1, 2, 3] do
@@ -447,11 +448,11 @@ private def calendarTimeTest : Except String Unit := do
     check (ts.all fun t => Rat.toFloat s.xs.1 ≤ t && t ≤ Rat.toFloat s.xs.2) s!"{s.name}: ticks lie within the range"
     check (ts.length == 1 || ((ts.zip ts.tail).all fun (a, b) => (b - a) * s.extent / Rat.toFloat (s.xs.2 - s.xs.1) ≥ Axes.xSpacing - 1e-6)) s!"{s.name}: ticks are at least the spacing apart"
     if s.step ≥ 3600 then
-      check (ts.all fun t => (t.toInt64.toInt + s.zone.offset t.toInt64.toInt) % 3600 == 0) s!"{s.name}: hourly ticks sit on the zone's local hours"
+      check (ts.all fun t => (t.toInt + s.zone.offset t.toInt) % 3600 == 0) s!"{s.name}: hourly ticks sit on the zone's local hours"
     if s.step ≥ 86400 then
-      check (ts.all fun t => (t.toInt64.toInt + s.zone.offset t.toInt64.toInt) % 86400 == 0) s!"{s.name}: day ticks sit at the zone's local midnight"
+      check (ts.all fun t => (t.toInt + s.zone.offset t.toInt) % 86400 == 0) s!"{s.name}: day ticks sit at the zone's local midnight"
   let m ← CalendarTime.monthSpec 1
-  let days := m.tickTimes.map fun t => (Core.Calendar.civilFromDays ((t.toInt64.toInt + m.zone.offset t.toInt64.toInt) / 86400)).2.2
+  let days := m.tickTimes.map fun t => (Core.Calendar.civilFromDays ((t.toInt + m.zone.offset t.toInt) / 86400)).2.2
   check (days.length == 36 && days.all (· == 1)) "month ticks fall on the first of each month"
   check (m.values.size == 36 && m.values.getD 0 0 == 5 && m.values.all fun v => 0 ≤ v && v ≤ 10) "the levels are 0 to 10 with a first of 5"
   let ringDiscs := (m.chart #[false] fun _ => (0, 0)).toList.filter fun cmd => match cmd.shape with | .marker .. => true | _ => false

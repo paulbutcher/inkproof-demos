@@ -95,7 +95,7 @@ theorem Inkproof.Demos.AxisControl.series_eq : ∀ (n : Nat), Inkproof.Demos.Axi
 def Inkproof.Demos.AxisControl.signal : Nat → Float → Float
 theorem Inkproof.Demos.AxisControl.signal_eq : ∀ (x : Nat) (noise : Float), Inkproof.Demos.AxisControl.signal x noise = noise + (x.toFloat * 2e-5).sin * 40 + (x.toFloat * 1e-3).sin * 5 + (x.toFloat * 0.1).sin * 2
 def Inkproof.Demos.AxisControl.thousandths : Float → Rat
-theorem Inkproof.Demos.AxisControl.thousandths_eq : ∀ (v : Float), Inkproof.Demos.AxisControl.thousandths v = Rat.ofInt (v * 1000).round.toInt64.toInt / 1000
+theorem Inkproof.Demos.AxisControl.thousandths_eq : ∀ (v : Float), Inkproof.Demos.AxisControl.thousandths v = Rat.ofInt (Inkproof.Float.Float.toInt (v * 1000).round) / 1000
 def Inkproof.Demos.AxisControl.yTicks : List Float
 theorem Inkproof.Demos.AxisControl.yTicks_eq : Inkproof.Demos.AxisControl.yTicks = Inkproof.Axis.linearTicks (-50) 50 8
 def Inkproof.Demos.Banded.axes : Inkproof.Demos.Lines.Chart → (String → Float × Float) → List Inkproof.Scene.AxisDrawing
@@ -197,7 +197,7 @@ theorem Inkproof.Demos.Bench.columnsFor_eq : ∀ (ratio : Rat), Inkproof.Demos.B
 def Inkproof.Demos.Bench.extents : Inkproof.Demos.Bench.Prepared → Nat → List (Array Inkproof.Demos.Reduce.Extent)
 theorem Inkproof.Demos.Bench.extents_eq : ∀ (p : Inkproof.Demos.Bench.Prepared) (cols : Nat), Inkproof.Demos.Bench.extents p cols = List.map (fun v => Inkproof.Demos.Reduce.columnExtents (Inkproof.Demos.Reduce.pyramid v) p.total cols) [p.cpu, p.ram, p.tcp]
 def Inkproof.Demos.Bench.hundredths : Float → Int
-theorem Inkproof.Demos.Bench.hundredths_eq : ∀ (v : Float), Inkproof.Demos.Bench.hundredths v = Int.ofNat (v * 100).round.toUInt64.toNat
+theorem Inkproof.Demos.Bench.hundredths_eq : ∀ (v : Float), Inkproof.Demos.Bench.hundredths v = Int.ofNat (Inkproof.Float.Float.toNat (v * 100).round)
 instance Inkproof.Demos.Bench.instBEqPrepared : BEq Inkproof.Demos.Bench.Prepared
 def Inkproof.Demos.Bench.instBEqPrepared.beq : Inkproof.Demos.Bench.Prepared → Inkproof.Demos.Bench.Prepared → Bool
 def Inkproof.Demos.Bench.labelTexts : Inkproof.Demos.Bench.Prepared → Array String
@@ -208,7 +208,7 @@ def Inkproof.Demos.Bench.leftYs : Rat × Rat
 def Inkproof.Demos.Bench.panel : Inkproof.Demos.Bench.Prepared → Inkproof.Demos.Frame
 theorem Inkproof.Demos.Bench.panel_eq : ∀ (p : Inkproof.Demos.Bench.Prepared), Inkproof.Demos.Bench.panel p = { left := 60, right := 1860, top := 36, bottom := 560, xs := (↑p.start, ↑p.start + 60 * ↑p.total), ys := Inkproof.Demos.Bench.leftYs }
 def Inkproof.Demos.Bench.prepare : Array Float → Inkproof.Demos.Bench.Prepared
-theorem Inkproof.Demos.Bench.prepare_eq : ∀ (packed : Array Float), Inkproof.Demos.Bench.prepare packed = if (packed.getD 0 0).toUInt64.toNat < 7 then { } else have fields := (packed.getD 0 0).toUInt64.toNat; have rows := (packed.size - (fields + 1)) / fields; have cell := fun r k => packed.getD (fields + 1 + r * fields + k) 0; { start := (cell 0 0 * 60).toUInt64.toNat, cpu := Array.map (fun r => Inkproof.Demos.Bench.hundredths (Inkproof.Demos.Bench.round3 (100 - cell r 1))) (Array.range rows), ram := Array.map (fun r => Inkproof.Demos.Bench.hundredths (Inkproof.Demos.Bench.round2 (100 * cell r 5 / (cell r 5 + cell r 6)))) (Array.range rows), tcp := Array.map (fun r => Inkproof.Demos.Bench.hundredths (cell r 3)) (Array.range rows) }
+theorem Inkproof.Demos.Bench.prepare_eq : ∀ (packed : Array Float), Inkproof.Demos.Bench.prepare packed = if Inkproof.Float.Float.toNat (packed.getD 0 0) < 7 then { } else have fields := Inkproof.Float.Float.toNat (packed.getD 0 0); have rows := (packed.size - (fields + 1)) / fields; have cell := fun r k => packed.getD (fields + 1 + r * fields + k) 0; { start := Inkproof.Float.Float.toNat (cell 0 0 * 60), cpu := Array.map (fun r => Inkproof.Demos.Bench.hundredths (Inkproof.Demos.Bench.round3 (100 - cell r 1))) (Array.range rows), ram := Array.map (fun r => Inkproof.Demos.Bench.hundredths (Inkproof.Demos.Bench.round2 (100 * cell r 5 / (cell r 5 + cell r 6)))) (Array.range rows), tcp := Array.map (fun r => Inkproof.Demos.Bench.hundredths (cell r 3)) (Array.range rows) }
 def Inkproof.Demos.Bench.projectionOn : Inkproof.Demos.Bench.Prepared → Nat → Rat × Rat → Inkproof.Scene.Projection Nat Int
 theorem Inkproof.Demos.Bench.projectionOn_x : ∀ (p : Inkproof.Demos.Bench.Prepared) (cols : Nat) (range : Rat × Rat) (c : Nat), (Inkproof.Demos.Bench.projectionOn p cols range).x c = { domainStart := 0, domainEnd := ↑cols, rangeStart := (Inkproof.Demos.Bench.panel p).left, rangeEnd := (Inkproof.Demos.Bench.panel p).right }.map ↑c
 theorem Inkproof.Demos.Bench.projectionOn_y : ∀ (p : Inkproof.Demos.Bench.Prepared) (cols : Nat) (range : Rat × Rat) (v : Int), (Inkproof.Demos.Bench.projectionOn p cols range).y v = { domainStart := range.fst, domainEnd := range.snd, rangeStart := (Inkproof.Demos.Bench.panel p).bottom, rangeEnd := (Inkproof.Demos.Bench.panel p).top }.map (↑v / 100)
@@ -282,7 +282,7 @@ theorem Inkproof.Demos.BenchSeries.span_eq : ∀ (exts : Array (Array Inkproof.D
 def Inkproof.Demos.BenchSeries.spikeEvery : Nat
 def Inkproof.Demos.BenchSeries.spikeSize : Int
 def Inkproof.Demos.BenchSeries.wave : Nat → Int
-theorem Inkproof.Demos.BenchSeries.wave_eq : ∀ (i : Nat), Inkproof.Demos.BenchSeries.wave i = Int.ofNat (200 * (Float.ofNat i / 100).sin + 200).round.toUInt64.toNat - 200
+theorem Inkproof.Demos.BenchSeries.wave_eq : ∀ (i : Nat), Inkproof.Demos.BenchSeries.wave i = Int.ofNat (Inkproof.Float.Float.toNat (200 * (Float.ofNat i / 100).sin + 200).round) - 200
 def Inkproof.Demos.BoxSource.benchmarks : Array (String × Array (Array Nat))
 def Inkproof.Demos.BoxSource.frameworks : Array String
 structure Inkproof.Demos.Boxes.Box : Type
@@ -582,7 +582,7 @@ theorem Inkproof.Demos.HeatmapCells.xIndex_mono : ∀ {i j : Nat}, i ≤ j → I
 def Inkproof.Demos.HeatmapCells.yBin : Nat
 def Inkproof.Demos.HeatmapCells.yCount : Array Float → Nat
 def Inkproof.Demos.HeatmapCells.yIndex : Float → Int
-theorem Inkproof.Demos.HeatmapCells.yIndex_eq : ∀ (v : Float), Inkproof.Demos.HeatmapCells.yIndex v = (v / Inkproof.Demos.HeatmapCells.yBin.toFloat).floor.toInt64.toInt
+theorem Inkproof.Demos.HeatmapCells.yIndex_eq : ∀ (v : Float), Inkproof.Demos.HeatmapCells.yIndex v = Inkproof.Float.Float.toInt (v / Inkproof.Demos.HeatmapCells.yBin.toFloat).floor
 def Inkproof.Demos.HeatmapCells.yRange : Array Float → Int × Int
 theorem Inkproof.Demos.HeatmapCells.yRange_eq : ∀ (latencies : Array Float), Inkproof.Demos.HeatmapCells.yRange latencies = (Array.foldl Min.min ((Array.map Inkproof.Demos.HeatmapCells.yIndex latencies).getD 0 0) (Array.map Inkproof.Demos.HeatmapCells.yIndex latencies), Array.foldl Max.max ((Array.map Inkproof.Demos.HeatmapCells.yIndex latencies).getD 0 0) (Array.map Inkproof.Demos.HeatmapCells.yIndex latencies))
 def Inkproof.Demos.HighLowBands.charts : List Inkproof.Demos.Lines.Chart
@@ -631,7 +631,7 @@ theorem Inkproof.Demos.LatencyHeatmap.cell_eq : ∀ {α : Type} (c : Inkproof.De
 def Inkproof.Demos.LatencyHeatmap.chart : Array (Array Nat) → Inkproof.Demos.Lines.Chart
 theorem Inkproof.Demos.LatencyHeatmap.chart_eq : ∀ (cols : Array (Array Nat)), Inkproof.Demos.LatencyHeatmap.chart cols = { name := "latency-heatmap", width := 1800, height := 600, xs := (↑Inkproof.Demos.LatencyHeatmap.start, ↑(Inkproof.Demos.LatencyHeatmap.start + cols.size - 1)), time := Bool.true, timeStyle := Option.some Inkproof.Demos.Axes.twelveHour, left := { range := Inkproof.Scale.autoRange (1 / 10) ↑(Inkproof.Demos.LatencyHeatmap.yBounds cols).fst ↑(Inkproof.Demos.LatencyHeatmap.yBounds cols).snd }, layers := [] }
 def Inkproof.Demos.LatencyHeatmap.columns : Nat → Array (Array Nat)
-theorem Inkproof.Demos.LatencyHeatmap.columns_eq : ∀ (n : Nat), Inkproof.Demos.LatencyHeatmap.columns n = Array.map (fun i => have m := (Inkproof.Demos.Data.ints (3000 + i) 1 200 500)[0]?.getD 200; (Array.map (fun v => Max.max 50 (v * 10).floor.toUInt64.toNat) (Inkproof.Demos.Latency.draws (4000 + i) m 30 30 3)).qsort fun x1 x2 => Decidable.decide (x1 < x2)) (List.range n).toArray
+theorem Inkproof.Demos.LatencyHeatmap.columns_eq : ∀ (n : Nat), Inkproof.Demos.LatencyHeatmap.columns n = Array.map (fun i => have m := (Inkproof.Demos.Data.ints (3000 + i) 1 200 500)[0]?.getD 200; (Array.map (fun v => Max.max 50 (Inkproof.Float.Float.toNat (v * 10).floor)) (Inkproof.Demos.Latency.draws (4000 + i) m 30 30 3)).qsort fun x1 x2 => Decidable.decide (x1 < x2)) (List.range n).toArray
 def Inkproof.Demos.LatencyHeatmap.countColor : Nat × Nat → Inkproof.Scene.Color
 theorem Inkproof.Demos.LatencyHeatmap.countColor_eq : ∀ (c : Nat × Nat), Inkproof.Demos.LatencyHeatmap.countColor c = Inkproof.Scene.Color.ofHsl (180 + 180 * ↑c.fst / ↑c.snd) (4 / 5) (1 / 2)
 def Inkproof.Demos.LatencyHeatmap.millisPerPixel : Inkproof.Demos.Lines.Chart → Rat
@@ -659,7 +659,7 @@ theorem Inkproof.Demos.LatencyHistogram.buckets_pos : ∀ (ls : Array Int) (size
 def Inkproof.Demos.LatencyHistogram.chart : Array Int → Rat → Rat → Inkproof.Demos.Frame → (String → Float × Float) → optParam Nat Inkproof.Demos.LatencyHistogram.bucket → optParam Int 0 → Inkproof.Scene.DisplayList
 theorem Inkproof.Demos.LatencyHistogram.chart_eq : ∀ (ls : Array Int) (gap stroke : Rat) (f : Inkproof.Demos.Frame) (measure : String → Float × Float) (size : Nat) (offset : Int), Inkproof.Demos.LatencyHistogram.chart ls gap stroke f measure size offset = Inkproof.Demos.axisDisplay f measure ++ Inkproof.Scene.DisplayList.clip (Inkproof.Demos.plot f) (Array.flatMap (fun x => match x with | (n, i) => have x := ↑(Inkproof.Demos.LatencyHistogram.span ls size offset).fst + ↑i * ↑size; { rect := { x0 := (Inkproof.Demos.projection f).x x + gap / 2, y0 := (Inkproof.Demos.projection f).y 0, x1 := (Inkproof.Demos.projection f).x (x + ↑size) - gap / 2, y1 := (Inkproof.Demos.projection f).y ↑n }, fill := { r := 255, g := 153, b := 153, a := 255 }, label := Option.none, positive := Bool.true, outline := Option.some { r := 255, g := 0, b := 0, a := 255 }, outlineWidth := stroke }.commands) (Inkproof.Demos.LatencyHistogram.counts ls size offset).zipIdx)
 def Inkproof.Demos.LatencyHistogram.columns : Nat → Array (Array Int)
-theorem Inkproof.Demos.LatencyHistogram.columns_eq : ∀ (n : Nat), Inkproof.Demos.LatencyHistogram.columns n = Array.map (fun i => have m := (Inkproof.Demos.Data.ints (1000 + i) 1 200 500)[0]?.getD 200; Array.map (fun v => Max.max Inkproof.Demos.LatencyHistogram.floor (Int.ofNat v.floor.toUInt64.toNat)) (Inkproof.Demos.Latency.draws (2000 + i) m 30 30 3)) (List.range n).toArray
+theorem Inkproof.Demos.LatencyHistogram.columns_eq : ∀ (n : Nat), Inkproof.Demos.LatencyHistogram.columns n = Array.map (fun i => have m := (Inkproof.Demos.Data.ints (1000 + i) 1 200 500)[0]?.getD 200; Array.map (fun v => Max.max Inkproof.Demos.LatencyHistogram.floor (Int.ofNat (Inkproof.Float.Float.toNat v.floor))) (Inkproof.Demos.Latency.draws (2000 + i) m 30 30 3)) (List.range n).toArray
 def Inkproof.Demos.LatencyHistogram.counts : Array Int → optParam Nat Inkproof.Demos.LatencyHistogram.bucket → optParam Int 0 → Array Nat
 theorem Inkproof.Demos.LatencyHistogram.counts_eq : ∀ (ls : Array Int) (size : Nat) (offset : Int), Inkproof.Demos.LatencyHistogram.counts ls size offset = have b := Inkproof.Demos.LatencyHistogram.binning ls size offset; Array.map Inkproof.Core.Count.get (Array.foldl (fun acc x => acc.modify (b.col x) fun x => Inkproof.Core.Aggregate.merge x { get := 1 }) (Array.replicate (Inkproof.Demos.LatencyHistogram.buckets ls size offset) Inkproof.Core.Aggregate.empty) ls)
 theorem Inkproof.Demos.LatencyHistogram.counts_size : ∀ (ls : Array Int) (size : Nat) (offset : Int), (Inkproof.Demos.LatencyHistogram.counts ls size offset).size = Inkproof.Demos.LatencyHistogram.buckets ls size offset
@@ -1157,7 +1157,7 @@ def Inkproof.Demos.Scatter.maxSize : Nat
 theorem Inkproof.Demos.Scatter.maxSize_eq : Inkproof.Demos.Scatter.maxSize = List.foldl (fun m r => Array.foldl (fun m b => Max.max m b.size) m r.bubbles) 1 Inkproof.Demos.Scatter.regions
 def Inkproof.Demos.Scatter.orange : Inkproof.Scene.Color
 def Inkproof.Demos.Scatter.radius : Nat → Nat → Rat
-theorem Inkproof.Demos.Scatter.radius_eq : ∀ (size maxSize : Nat), Inkproof.Demos.Scatter.radius size maxSize = ↑(30 * (size.toFloat / maxSize.toFloat).sqrt * 1000).round.toUInt64.toNat / 1000
+theorem Inkproof.Demos.Scatter.radius_eq : ∀ (size maxSize : Nat), Inkproof.Demos.Scatter.radius size maxSize = ↑(Inkproof.Float.Float.toNat (30 * (size.toFloat / maxSize.toFloat).sqrt * 1000).round) / 1000
 def Inkproof.Demos.Scatter.red : Inkproof.Scene.Color
 def Inkproof.Demos.Scatter.regionDisplay : Inkproof.Demos.Frame → Inkproof.Demos.Scatter.Region → Inkproof.Scene.DisplayList
 theorem Inkproof.Demos.Scatter.regionDisplay_eq : ∀ (f : Inkproof.Demos.Frame) (r : Inkproof.Demos.Scatter.Region), Inkproof.Demos.Scatter.regionDisplay f r = Inkproof.Scene.DisplayList.clip (Inkproof.Demos.plot f) (Inkproof.Demos.Scatter.bubbleDisplay r (Inkproof.Demos.Scatter.regionProjection f r))
