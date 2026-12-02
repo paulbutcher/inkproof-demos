@@ -14,7 +14,7 @@ export const calibration = `(() => {
   return [performance.now() - t0, t];
 })()`;
 
-const timed = ['done', 'load', 'move', 'toggle'];
+const timed = ['done', 'load', 'move', 'p50', 'p95', 'toggle'];
 
 // Each column is one number: the sum of its components for the columns that split into js, rend, paint and sys. The timed
 // columns are divided by `calibrationMs`, the browser's own time for the calibration workload, so they are ratios.
