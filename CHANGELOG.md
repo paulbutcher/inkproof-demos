@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.59.1
+
+- Publishes the 600-series page beside uPlot 1.6.32 in the README and at `bench-results/`, from the macOS job of commit `9e9e4b9`.
+
 ## v0.59.0
 
 - Measures uPlot's 600-series page beside uPlot 1.6.32, at `bench/600-series/`, drawing each series as a packed envelope.

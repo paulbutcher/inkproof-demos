@@ -49,38 +49,51 @@ The [uPlot demos](https://leeoniya.github.io/uPlot/demos/index.html), recreated 
 
 ## Performance
 
-Medians of five runs at device pixel ratio 2, measured by `npm run bench` in `app/` in the macOS job of commit `df17f96` on a Virtual Mac (Apple M5 Max), macOS 15.7.7, Safari 18.6, WebKit 27.2 and Chromium 156.0.8078.4, against uPlot 1.6.32 on the same machine. The charts are at `bench-results/` on the site. Columns: size is the page's JavaScript and WebAssembly in KB, gzipped in brackets; prep is the time to prepare the data; done is the time until the chart is drawn; js, rend, paint, sys are Chromium's main thread time in ms, which Safari and WebKit do not report; heap is the JS heap's peak and final MB, with Inkproof's WebAssembly memory in brackets where uPlot has none; mousemove and toggle are the main thread's time while the pointer moves for ten seconds and while a series is toggled six times, with the 50th and 95th percentile frame intervals in brackets. A figure of `---` was not measured.
+Medians of five runs at device pixel ratio 2, measured by `npm run bench` in `app/` in the macOS job of commit `9e9e4b9` on a Virtual Mac (Apple M5 Max), macOS 15.7.7, Safari 18.6, WebKit 27.2 and Chromium 156.0.8078.4, against uPlot 1.6.32 on the same machine. The charts are at `bench-results/` on the site. Columns: size is the page's JavaScript and WebAssembly in KB, gzipped in brackets; prep is the time to prepare the data; done is the time until the chart is drawn; js, rend, paint, sys are Chromium's main thread time in ms, which Safari and WebKit do not report; heap is the JS heap's peak and final MB, with Inkproof's WebAssembly memory in brackets where uPlot has none; mousemove and toggle are the main thread's time while the pointer moves for ten seconds and while a series is toggled six times, with the 50th and 95th percentile frame intervals in brackets. A figure of `---` was not measured.
 
 Server events, 55,550 points x 3 series:
 
 | browser | lib | size KB (gzip) | done ms | frame p50, p95 ms |
 | --- | --- | --- | --- | --- |
-| Safari | uPlot | 51.1 (22.1) | 13 | 17, 18 |
-| Safari | Inkproof | 1552.5 (369.5) | 431 | 17, 18 |
-| WebKit | uPlot | 51.1 (22.1) | 12 | 17, 19 |
-| WebKit | Inkproof | 1552.5 (369.5) | 401 | 17, 19 |
-| Chromium | uPlot | 51.1 (22.1) | 15 | 50, 100.1 |
-| Chromium | Inkproof | 1552.5 (369.5) | 465 | 66.6, 100 |
+| Safari | uPlot | 51.1 (22.1) | 9 | 17, 18 |
+| Safari | Inkproof | 1574.6 (374.6) | 443 | 17, 18 |
+| WebKit | uPlot | 51.1 (22.1) | 11 | 16, 22 |
+| WebKit | Inkproof | 1574.6 (374.6) | 386 | 17, 20 |
+| Chromium | uPlot | 51.1 (22.1) | 15 | 50, 100 |
+| Chromium | Inkproof | 1574.6 (374.6) | 391 | 66.6, 100 |
 
 10M points, 2,000,000 x 1 series and 40,000 x 50 series:
 
 | browser | lib | size KB (gzip) | prep ms | done ms | frame p50, p95 ms |
 | --- | --- | --- | --- | --- | --- |
-| Safari | uPlot | 51.1 (22.1) | 47 | 113 | 17, 18 |
-| Safari | Inkproof | 1564 (373.4) | 1574 | 5083 | 17, 18 |
-| WebKit | uPlot | 51.1 (22.1) | 49 | 120 | 17, 19 |
-| WebKit | Inkproof | 1564 (373.4) | 1558 | 3478 | 17, 19 |
-| Chromium | uPlot | 51.1 (22.1) | 75 | 62 | 50, 100 |
-| Chromium | Inkproof | 1564 (373.4) | 1353 | 4066 | 66.7, 100 |
+| Safari | uPlot | 51.1 (22.1) | 49 | 108 | 17, 18 |
+| Safari | Inkproof | 1606.8 (382.7) | 1491 | 3990 | 17, 18 |
+| WebKit | uPlot | 51.1 (22.1) | 35 | 91 | 16, 22 |
+| WebKit | Inkproof | 1606.8 (382.7) | 1376 | 2594 | 17, 21 |
+| Chromium | uPlot | 51.1 (22.1) | 55 | 50 | 66.6, 100.1 |
+| Chromium | Inkproof | 1606.8 (382.7) | 1224 | 2837 | 66.6, 100.1 |
+
+600 series x 8,000 points:
+
+| browser | lib | size KB (gzip) | prep ms | done ms | frame p50, p95 ms |
+| --- | --- | --- | --- | --- | --- |
+| Safari | uPlot | 51.1 (22.1) | 33 | 357 | 17, 19 |
+| Safari | Inkproof | 1606.5 (382.5) | 1836 | 22987 | 813, 1090 |
+| WebKit | uPlot | 51.1 (22.1) | 27 | 257 | 17, 18 |
+| WebKit | Inkproof | 1606.5 (382.5) | 1656 | 16416 | 756, 1115 |
+| Chromium | uPlot | 51.1 (22.1) | 82 | 121 | 66.6, 100 |
+| Chromium | Inkproof | 1606.5 (382.5) | 1542 | 17353 | 466.7, 716.6 |
 
 Chromium's main thread and memory, in ms and MB (Inkproof's WebAssembly memory in brackets):
 
 | benchmark | lib | load | mousemove | toggle | heap peak, final |
 | --- | --- | --- | --- | --- | --- |
-| server events | uPlot | 62 | 205 | 39 | 15, 3 |
-| server events | Inkproof | 1167 | 2081 | 2117 | 2, 2 (177.3) |
-| 10M | uPlot | 266 | 254 | 109 | 65, 42 |
-| 10M | Inkproof | 10232 | 1337 | 19 | 2, 2 (1523.8) |
+| server events | uPlot | 57 | 291 | 54 | 15, 3 |
+| server events | Inkproof | 934 | 2478 | 2013 | 2, 2 (154.1) |
+| 10M | uPlot | 236 | 338 | 128 | 66, 42 |
+| 10M | Inkproof | 7391 | 1869 | 22 | 2, 2 (449.8) |
+| 600 series | uPlot | 274 | 3229 | 120 | 52, 50 |
+| 600 series | Inkproof | 19531 | 10116 | 463 | 3, 2 (1860.6) |
 
 Inkproof's page ships its own WebAssembly, so it is larger and is slower to its first draw than uPlot's; its memory is in WebAssembly where uPlot's is in the JS heap. The medians are the JSON that `npm run bench` writes to `app/bench-results/results.json`, which the macOS job's log carries in its `Results JSON` line.
 

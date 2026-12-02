@@ -25,13 +25,17 @@ structure Bench where
 macOS 15.7.7, Safari 18.6, WebKit 27.2 and Chromium 156.0.8078.4. -/
 def benches : Array Bench :=
   #[{ title := "Server events, 55,550 points x 3 series",
-      browsers := #[("Safari", ⟨22.1, 13, 18, none⟩, ⟨369.5, 431, 18, none⟩),
-                    ("WebKit", ⟨22.1, 12, 19, none⟩, ⟨369.5, 401, 19, none⟩),
-                    ("Chromium", ⟨22.1, 15, 100.1, some (62, 205, 39)⟩, ⟨369.5, 465, 100, some (1167, 2081, 2117)⟩)] },
+      browsers := #[("Safari", ⟨22.1, 9, 18, none⟩, ⟨374.6, 443, 18, none⟩),
+                    ("WebKit", ⟨22.1, 11, 22, none⟩, ⟨374.6, 386, 20, none⟩),
+                    ("Chromium", ⟨22.1, 15, 100, some (57, 291, 54)⟩, ⟨374.6, 391, 100, some (934, 2478, 2013)⟩)] },
     { title := "10M points: 2,000,000 x 1 series and 40,000 x 50 series",
-      browsers := #[("Safari", ⟨22.1, 113, 18, none⟩, ⟨373.4, 5083, 18, none⟩),
-                    ("WebKit", ⟨22.1, 120, 19, none⟩, ⟨373.4, 3478, 19, none⟩),
-                    ("Chromium", ⟨22.1, 62, 100, some (266, 254, 109)⟩, ⟨373.4, 4066, 100, some (10232, 1337, 19)⟩)] }]
+      browsers := #[("Safari", ⟨22.1, 108, 18, none⟩, ⟨382.7, 3990, 18, none⟩),
+                    ("WebKit", ⟨22.1, 91, 22, none⟩, ⟨382.7, 2594, 21, none⟩),
+                    ("Chromium", ⟨22.1, 50, 100.1, some (236, 338, 128)⟩, ⟨382.7, 2837, 100.1, some (7391, 1869, 22)⟩)] },
+    { title := "600 series x 8,000 points",
+      browsers := #[("Safari", ⟨22.1, 357, 19, none⟩, ⟨382.5, 22987, 1090, none⟩),
+                    ("WebKit", ⟨22.1, 257, 18, none⟩, ⟨382.5, 16416, 1115, none⟩),
+                    ("Chromium", ⟨22.1, 121, 100, some (274, 3229, 120)⟩, ⟨382.5, 17353, 716.6, some (19531, 10116, 463)⟩)] }]
 
 def uplotFill : Color := ⟨85, 138, 181, 255⟩
 def inkproofFill : Color := ⟨51, 187, 85, 255⟩
@@ -82,6 +86,6 @@ def charts : List (String × Chart) :=
     [(s!"size-{i}", column b (·.gzipKB)), (s!"done-{i}", column b (·.done)),
      (s!"frames-{i}", column b (·.frameP95)), (s!"thread-{i}", thread b)]
 
-theorem charts_length : charts.length = 8 := by decide
+theorem charts_length : charts.length = 12 := by decide
 
 end Inkproof.Demos.BenchResults
